@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#334155"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#dc2626"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="1160" height="660" fill="#f8fafc"/>
+  <rect x="0" y="0" width="1160" height="64" fill="#0f172a"/>
+  <text x="32" y="31" fill="#f8fafc" font-size="20" font-weight="700">System Bus, Address Decoder &amp; Memory-Mapped I/O Architecture</text>
+  <text x="32" y="51" fill="#94a3b8" font-size="12">16-bit Address Space (64 KB) · 32-bit Little-Endian Data Bus · Multi-Cycle Wait States · IRQ Aggregation</text>
+
+  <!-- CPU / Bus Master -->
+  <g filter="url(#shadow)">
+    <rect x="34" y="135" width="190" height="170" rx="10" fill="#1e3a8a" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="129" y="168" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">CPU / Bus Master</text>
+    <text x="129" y="190" text-anchor="middle" fill="#bfdbfe" font-size="11.5">(CLI / Workload / GUI)</text>
+    <line x1="56" y1="206" x2="202" y2="206" stroke="#3b82f6" stroke-width="1"/>
+    <text x="56" y="229" fill="#e0f2fe" font-size="11">• Issues READ / WRITE</text>
+    <text x="56" y="249" fill="#e0f2fe" font-size="11">• Width: 1B / 2B / 4B</text>
+    <text x="56" y="269" fill="#e0f2fe" font-size="11">• Handles BUS_ERR</text>
+    <text x="56" y="289" fill="#e0f2fe" font-size="11">• Services IRQ line</text>
+  </g>
+
+  <!-- Shared Bus Backbone -->
+  <rect x="280" y="96" width="840" height="36" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="700" y="119" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="700">ADDRESS BUS  A[15:0]  (64 KB byte-addressable)</text>
+
+  <rect x="280" y="144" width="840" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="700" y="167" text-anchor="middle" fill="#065f46" font-size="13" font-weight="700">DATA BUS  D[31:0]  (Byte / Halfword / Word, Little-Endian)</text>
+
+  <rect x="280" y="192" width="840" height="36" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="700" y="215" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="700">CONTROL BUS  (CLK · RD/WR · SIZE[1:0] · WAIT · READY · ACK · BUS_ERR)</text>
+
+  <!-- Master connections to buses -->
+  <line x1="224" y1="150" x2="278" y2="114" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <line x1="224" y1="185" x2="278" y2="162" stroke="#059669" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <line x1="224" y1="225" x2="278" y2="210" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="280" y1="210" x2="226" y2="225" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+  <!-- Address Decoder Block -->
+  <g filter="url(#shadow)">
+    <rect x="34" y="360" width="210" height="175" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2.5"/>
+    <rect x="34" y="360" width="210" height="36" rx="8" fill="#7c3aed"/>
+    <text x="139" y="383" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">Address Decoder</text>
+    <text x="50" y="418" fill="#334155" font-size="11" font-family="Consolas, monospace">CS_ROM   : 0x0000–0x0FFF</text>
+    <text x="50" y="438" fill="#334155" font-size="11" font-family="Consolas, monospace">CS_RAM   : 0x1000–0x1FFF</text>
+    <text x="50" y="458" fill="#334155" font-size="11" font-family="Consolas, monospace">CS_MMIO  : 0x4000–0x40FF</text>
+    <text x="50" y="478" fill="#6d28d9" font-size="10.5" font-family="Consolas, monospace">  GPIO  : 0x4000–0x401F</text>
+    <text x="50" y="494" fill="#6d28d9" font-size="10.5" font-family="Consolas, monospace">  UART  : 0x4020–0x403F</text>
+    <text x="50" y="510" fill="#6d28d9" font-size="10.5" font-family="Consolas, monospace">  TIMER : 0x4040–0x405F</text>
+    <text x="50" y="526" fill="#6d28d9" font-size="10.5" font-family="Consolas, monospace">  INTC  : 0x4060–0x407F</text>
+  </g>
+  <!-- Address Bus tap into Decoder -->
+  <path d="M 310 132 L 310 340 L 139 340 L 139 358" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="224" y="333" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="600">A[15:5]</text>
+
+  <!-- Slave: ROM -->
+  <g filter="url(#shadow)">
+    <rect x="295" y="280" width="132" height="175" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="295" y="280" width="132" height="34" rx="6" fill="#0284c7"/>
+    <text x="361" y="302" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Boot ROM</text>
+    <text x="361" y="333" text-anchor="middle" fill="#0f172a" font-size="11" font-family="Consolas, monospace">0x0000–0x0FFF</text>
+    <text x="361" y="352" text-anchor="middle" fill="#475569" font-size="11">4 KB · Read-Only</text>
+    <text x="361" y="370" text-anchor="middle" fill="#0369a1" font-size="10.5" font-weight="600">0 Wait (1 Cycle)</text>
+    <line x1="310" y1="384" x2="412" y2="384" stroke="#cbd5e1"/>
+    <text x="361" y="403" text-anchor="middle" fill="#475569" font-size="10">Reset Vector</text>
+    <text x="361" y="419" text-anchor="middle" fill="#475569" font-size="10">Magic 0xDEADBEEF</text>
+    <text x="361" y="435" text-anchor="middle" fill="#475569" font-size="10">Firmware + LUT</text>
+  </g>
+
+  <!-- Slave: RAM -->
+  <g filter="url(#shadow)">
+    <rect x="444" y="280" width="132" height="175" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect x="444" y="280" width="132" height="34" rx="6" fill="#059669"/>
+    <text x="510" y="302" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">System RAM</text>
+    <text x="510" y="333" text-anchor="middle" fill="#0f172a" font-size="11" font-family="Consolas, monospace">0x1000–0x1FFF</text>
+    <text x="510" y="352" text-anchor="middle" fill="#475569" font-size="11">4 KB · R/W</text>
+    <text x="510" y="370" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="600">1 Wait (2 Cycles)</text>
+    <line x1="459" y1="384" x2="561" y2="384" stroke="#cbd5e1"/>
+    <text x="510" y="403" text-anchor="middle" fill="#475569" font-size="10">Byte/Half/Word</text>
+    <text x="510" y="419" text-anchor="middle" fill="#475569" font-size="10">Little-Endian</text>
+    <text x="510" y="435" text-anchor="middle" fill="#475569" font-size="10">Dirty Tracking</text>
+  </g>
+
+  <!-- MMIO Enclosure -->
+  <rect x="593" y="262" width="535" height="212" rx="10" fill="#faf5ff" stroke="#9333ea" stroke-width="2" stroke-dasharray="6,4"/>
+
+  <!-- GPIO -->
+  <g filter="url(#shadow)">
+    <rect x="606" y="290" width="120" height="165" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+    <rect x="606" y="290" width="120" height="30" rx="5" fill="#7c3aed"/>
+    <text x="666" y="310" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">GPIO</text>
+    <text x="666" y="336" text-anchor="middle" fill="#0f172a" font-size="10" font-family="Consolas, monospace">0x4000–0x401F</text>
+    <text x="615" y="357" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+00 DIR     RW</text>
+    <text x="615" y="373" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+04 OUT     RW</text>
+    <text x="615" y="389" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+08 IN      RO</text>
+    <text x="615" y="405" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+0C INT_EN  RW</text>
+    <text x="615" y="421" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+10 INT_ST W1C</text>
+    <text x="615" y="437" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+14 TOGGLE  WO</text>
+  </g>
+
+  <!-- UART -->
+  <g filter="url(#shadow)">
+    <rect x="736" y="290" width="120" height="165" rx="7" fill="#ffffff" stroke="#c026d3" stroke-width="1.8"/>
+    <rect x="736" y="290" width="120" height="30" rx="5" fill="#c026d3"/>
+    <text x="796" y="310" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">UART</text>
+    <text x="796" y="336" text-anchor="middle" fill="#0f172a" font-size="10" font-family="Consolas, monospace">0x4020–0x403F</text>
+    <text x="745" y="357" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+00 TX_DATA WO</text>
+    <text x="745" y="373" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+04 RX_DATA RO</text>
+    <text x="745" y="389" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+08 STATUS  RO</text>
+    <text x="745" y="405" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+0C CTRL    RW</text>
+    <text x="745" y="421" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+10 BAUD    RW</text>
+    <text x="745" y="437" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+14 ERR_CL W1C</text>
+  </g>
+
+  <!-- TIMER -->
+  <g filter="url(#shadow)">
+    <rect x="866" y="290" width="120" height="165" rx="7" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/>
+    <rect x="866" y="290" width="120" height="30" rx="5" fill="#ea580c"/>
+    <text x="926" y="310" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">TIMER</text>
+    <text x="926" y="336" text-anchor="middle" fill="#0f172a" font-size="10" font-family="Consolas, monospace">0x4040–0x405F</text>
+    <text x="875" y="357" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+00 CTRL    RW</text>
+    <text x="875" y="373" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+04 LOAD    RW</text>
+    <text x="875" y="389" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+08 COUNT   RO</text>
+    <text x="875" y="405" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+0C STATUS W1C</text>
+    <text x="875" y="421" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+10 PRESCL  RW</text>
+    <text x="875" y="440" fill="#9a3412" font-size="9.5">Auto-reload</text>
+  </g>
+
+  <!-- INTC -->
+  <g filter="url(#shadow)">
+    <rect x="996" y="290" width="120" height="165" rx="7" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+    <rect x="996" y="290" width="120" height="30" rx="5" fill="#dc2626"/>
+    <text x="1056" y="310" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">INTC / SYS</text>
+    <text x="1056" y="336" text-anchor="middle" fill="#0f172a" font-size="10" font-family="Consolas, monospace">0x4060–0x407F</text>
+    <text x="1005" y="357" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+00 PEND    RO</text>
+    <text x="1005" y="373" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+04 ENABLE  RW</text>
+    <text x="1005" y="389" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+08 CAUSE   RO</text>
+    <text x="1005" y="405" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+0C CYCLES  RO</text>
+    <text x="1005" y="421" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+10 ERR_CNT RO</text>
+    <text x="1005" y="437" fill="#334155" font-size="9.8" font-family="Consolas, monospace">+14 ERR_ADR RO</text>
+  </g>
+
+  <!-- Vertical bus drop lines to slaves -->
+  <line x1="361" y1="228" x2="361" y2="278" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="510" y1="228" x2="510" y2="278" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="666" y1="228" x2="666" y2="288" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="796" y1="228" x2="796" y2="288" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="926" y1="228" x2="926" y2="288" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="1056" y1="228" x2="1056" y2="288" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- MMIO Header Pill (above drop lines so text is never crossed) -->
+  <rect x="650" y="249" width="420" height="22" rx="11" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.4"/>
+  <text x="860" y="264" text-anchor="middle" fill="#581c87" font-size="11" font-weight="700">MMIO Peripheral Space (0x4000–0x40FF) · 2 Wait States (3 Cycles)</text>
+
+  <!-- Chip-Select lines from decoder -->
+  <path d="M 244 486 L 361 486 L 361 457" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+  <path d="M 244 496 L 510 496 L 510 457" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+  <path d="M 244 506 L 666 506 L 666 457" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+  <path d="M 244 506 L 796 506 L 796 457" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+  <path d="M 244 506 L 926 506 L 926 457" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+  <path d="M 244 506 L 1056 506 L 1056 457" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+  <text x="640" y="523" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="600">Chip-Select Lines: CS_ROM · CS_RAM · CS_GPIO · CS_UART · CS_TIMER · CS_INTC (one-hot active high)</text>
+
+  <!-- IRQ Feedback line -->
+  <path d="M 1056 455 L 1056 555 L 129 555 L 129 307" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <rect x="440" y="542" width="320" height="24" rx="12" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="600" y="558" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">Aggregated IRQ Line (Priority: GPIO &gt; UART &gt; TIMER)</text>
+
+  <!-- Legend / Trace Logger Footer -->
+  <rect x="34" y="588" width="1094" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="54" y="616" fill="#0f172a" font-size="12" font-weight="700">Trace &amp; Telemetry Pipeline:</text>
+  <text x="235" y="616" fill="#475569" font-size="11.5">Every transaction records Cycle · Master · Op · Addr · Size · Data · CS · Wait States · Status/BUS_ERR · IRQ · Side Effects  →  CSV / JSON / Interactive Viewer</text>
+</svg>
