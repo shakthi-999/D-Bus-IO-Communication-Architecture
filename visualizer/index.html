@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MMIO Bus Simulator — Interactive Architecture Workbench</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --blue: #38bdf8;
+    --indigo: #818cf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+  header p { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .badge-row { display: flex; gap: 8px; }
+  .badge {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: var(--blue);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge.green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.4); color: var(--green); }
+  .badge.red { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); color: var(--red); }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 16px 22px 28px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .kpi .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi .val { font-size: 21px; font-weight: 700; margin-top: 4px; font-family: Consolas, monospace; }
+  .kpi .sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+  .layout-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-h {
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-h h2 { font-size: 13.5px; font-weight: 700; }
+  .card-b { padding: 14px 16px; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; color: var(--muted); }
+  input, select {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+  }
+  button {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: #1d4ed8; }
+  button.sec { background: #334155; }
+  button.sec:hover { background: #475569; }
+  button.ok { background: #059669; }
+  button.ok:hover { background: #047857; }
+  button.warn { background: #b45309; }
+  button.danger { background: #b91c1c; }
+
+  .decoder-bits {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 3px;
+    margin: 10px 0 8px;
+  }
+  .bit {
+    text-align: center;
+    padding: 5px 0;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+  }
+  .bit.hi { background: rgba(56, 189, 248, 0.22); border-color: var(--blue); color: var(--blue); font-weight: 700; }
+  .bit span { display: block; font-size: 9px; color: var(--muted); font-weight: 400; }
+  .cs-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cs-pill {
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: #0f172a;
+  }
+  .cs-pill.active { background: rgba(192, 132, 252, 0.22); border-color: var(--purple); color: #f3e8ff; font-weight: 700; }
+
+  .peri-tabs { display: flex; gap: 6px; }
+  .tab {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tab.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; font-family: Consolas, monospace; font-size: 11.5px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid rgba(51, 65, 85, 0.7); text-align: left; }
+  th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; background: rgba(15, 23, 42, 0.6); }
+  tr.err-row { background: rgba(248, 113, 113, 0.12); }
+  tr.sel-row { background: rgba(56, 189, 248, 0.16); }
+  .status-ok { color: var(--green); font-weight: 700; }
+  .status-err { color: var(--red); font-weight: 700; }
+
+  .trace-scroll { max-height: 280px; overflow-y: auto; }
+  .uart-box {
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: Consolas, monospace;
+    color: #34d399;
+    min-height: 36px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .bar-row { display: grid; grid-template-columns: 95px 1fr 78px; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 11.5px; }
+  .bar-track { background: #0f172a; border-radius: 4px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .quick-btns button { padding: 4px 8px; font-size: 11px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>MMIO Bus Simulator — Bus, I/O &amp; Communication Architecture</h1>
+    <p>16-bit Address Bus (64 KB) · 32-bit Little-Endian Data Bus · Combinational Address Decoder · RAM/ROM · GPIO / UART / Timer / INTC</p>
+  </div>
+  <div class="badge-row">
+    <span class="badge">Python 3 Reference Model</span>
+    <span class="badge green" id="irqBadge">IRQ: LOW</span>
+    <span class="badge red" id="errBadge">FAULTS: 0</span>
+  </div>
+</header>
+
+<main>
+  <section class="kpi-grid">
+    <div class="kpi"><div class="label">Bus Clock Cycle</div><div class="val" id="kpiCycle">0</div><div class="sub">Total elapsed ticks</div></div>
+    <div class="kpi"><div class="label">Transactions</div><div class="val" id="kpiTx">0</div><div class="sub" id="kpiTxSub">R: 0 / W: 0</div></div>
+    <div class="kpi"><div class="label">Avg Latency</div><div class="val" id="kpiLat">0.00</div><div class="sub">cycles / transaction</div></div>
+    <div class="kpi"><div class="label">Throughput</div><div class="val" id="kpiTp">0.00</div><div class="sub">bytes / cycle (bench)</div></div>
+    <div class="kpi"><div class="label">Wait-State Share</div><div class="val" id="kpiWs">0%</div><div class="sub">ROM 0 · RAM 1 · MMIO 2</div></div>
+    <div class="kpi"><div class="label">RAM Utilization</div><div class="val" id="kpiRam">0%</div><div class="sub" id="kpiErrSub">0 faults logged</div></div>
+  </section>
+
+  <section class="layout-2">
+    <!-- Left: Interactive Bus Console & Address Decoder -->
+    <div class="card">
+      <div class="card-h">
+        <h2>Interactive Bus Console &amp; Live Address Decoder</h2>
+        <span style="color:var(--muted);font-size:11px">Execute real R/W ops in browser</span>
+      </div>
+      <div class="card-b">
+        <div class="quick-btns">
+          <button class="sec" onclick="preset('READ','0x0004',4)">ROM Magic</button>
+          <button class="sec" onclick="preset('WRITE','0x1000',4,'0xCAFEBABE')">RAM Write</button>
+          <button class="sec" onclick="preset('WRITE','0x4004',4,'0x0A')">GPIO LED</button>
+          <button class="sec" onclick="preset('WRITE','0x4020',1,'0x41')">UART 'A'</button>
+          <button class="warn" onclick="preset('WRITE','0x0000',4,'0x9999')">Fault: ROM WR</button>
+          <button class="danger" onclick="preset('READ','0x2500',4)">Fault: Unmapped</button>
+          <button class="ok" onclick="tickBus(5)">Tick +5 Cyc</button>
+          <button class="sec" onclick="resetSim()">Reset</button>
+        </div>
+        <div class="ctrl-row">
+          <div class="field">
+            <label>Operation</label>
+            <select id="opSel"><option>READ</option><option>WRITE</option></select>
+          </div>
+          <div class="field">
+            <label>Address (hex)</label>
+            <input id="addrIn" value="0x0004" size="10" oninput="renderDecoder()" />
+          </div>
+          <div class="field">
+            <label>Size</label>
+            <select id="sizeSel"><option value="4">4B (Word)</option><option value="2">2B (Half)</option><option value="1">1B (Byte)</option></select>
+          </div>
+          <div class="field">
+            <label>Write Value</label>
+            <input id="valIn" value="0x12345678" size="12" />
+          </div>
+          <button onclick="executeOp()">Execute on Bus</button>
+        </div>
+
+        <div style="font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
+          <span>Address Bus Lines A[15:0]</span>
+          <span id="decRule" style="font-family:Consolas,monospace;color:var(--blue)">Rule: -</span>
+        </div>
+        <div class="decoder-bits" id="bitGrid"></div>
+        <div class="cs-strip" id="csStrip"></div>
+        <div id="lastResult" style="margin-top:10px;padding:8px 10px;background:#0f172a;border:1px solid var(--border);border-radius:6px;font-family:Consolas,monospace;font-size:11.5px;color:#e2e8f0">
+          Loaded Python reference trace. Issue an operation above or click any trace row to inspect.
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Memory-Mapped Peripheral Registers -->
+    <div class="card">
+      <div class="card-h">
+        <h2>Memory-Mapped Peripheral Registers</h2>
+        <div class="peri-tabs">
+          <span class="tab active" onclick="selectPeri('GPIO', this)">GPIO</span>
+          <span class="tab" onclick="selectPeri('UART', this)">UART</span>
+          <span class="tab" onclick="selectPeri('TIMER', this)">TIMER</span>
+          <span class="tab" onclick="selectPeri('INTC', this)">INTC</span>
+        </div>
+      </div>
+      <div class="card-b">
+        <table>
+          <thead><tr><th>Addr</th><th>Register</th><th>Policy</th><th>Value</th><th>Description</th></tr></thead>
+          <tbody id="periBody"></tbody>
+        </table>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted)">UART TX Serial Console Output:</div>
+        <div class="uart-box" id="uartConsole">(empty)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="layout-2">
+    <!-- Left: Trace Table -->
+    <div class="card">
+      <div class="card-h">
+        <h2>Bus Transaction Trace Log</h2>
+        <span style="color:var(--muted);font-size:11px" id="traceCount">0 entries</span>
+      </div>
+      <div class="trace-scroll">
+        <table>
+          <thead><tr><th>#</th><th>Cycles</th><th>Op</th><th>Addr</th><th>Sz</th><th>Target / Reg</th><th>Data</th><th>Status</th><th>IRQ</th></tr></thead>
+          <tbody id="traceBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right: Benchmark & Target Distribution -->
+    <div class="card">
+      <div class="card-h">
+        <h2>Benchmark Performance Summary</h2>
+        <span style="color:var(--muted);font-size:11px" id="benchName">Mixed Workload</span>
+      </div>
+      <div class="card-b">
+        <div id="benchBars"></div>
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;font-size:11.5px;color:var(--muted)" id="benchSummary"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const INITIAL_DATA = {"snapshot": {"cycle": 145, "transactions": 49, "err_count": 9, "last_err_addr": "0x4090", "irq_active": true, "irq_cause": 3, "use_wait_states": true, "uart_tx_text": "HELLO!", "gpio_external_pins": "0x50", "memory_map": [{"name": "ROM", "chip_select": "CS_ROM", "start_addr": "0x0000", "end_addr": "0x0FFF", "size_bytes": 4096, "wait_states": 0, "is_mmio": false, "access_summary": "RO", "boolean_expr": "!A15 \u00b7 !A14 \u00b7 !A13 \u00b7 !A12", "description": "4 KB Boot ROM (reset vectors, firmware constants, lookup tables)"}, {"name": "RAM", "chip_select": "CS_RAM", "start_addr": "0x1000", "end_addr": "0x1FFF", "size_bytes": 4096, "wait_states": 1, "is_mmio": false, "access_summary": "RW", "boolean_expr": "!A15 \u00b7 !A14 \u00b7 !A13 \u00b7 A12", "description": "4 KB System RAM (read/write little-endian data memory)"}, {"name": "GPIO", "chip_select": "CS_GPIO", "start_addr": "0x4000", "end_addr": "0x401F", "size_bytes": 32, "wait_states": 2, "is_mmio": true, "access_summary": "MMIO (RW/RO/WO/W1C)", "boolean_expr": "CS_MMIO \u00b7 !A7 \u00b7 !A6 \u00b7 !A5", "description": "General-Purpose I/O controller (DIR, OUT, IN, INT_EN, INT_STAT, TOGGLE)"}, {"name": "UART", "chip_select": "CS_UART", "start_addr": "0x4020", "end_addr": "0x403F", "size_bytes": 32, "wait_states": 2, "is_mmio": true, "access_summary": "MMIO (WO/RO/RW/W1C)", "boolean_expr": "CS_MMIO \u00b7 !A7 \u00b7 !A6 \u00b7 A5", "description": "UART serial controller with 8-byte TX/RX FIFOs and loopback"}, {"name": "TIMER", "chip_select": "CS_TIMER", "start_addr": "0x4040", "end_addr": "0x405F", "size_bytes": 32, "wait_states": 2, "is_mmio": true, "access_summary": "MMIO (RW/RO/W1C)", "boolean_expr": "CS_MMIO \u00b7 !A7 \u00b7 A6 \u00b7 !A5", "description": "Programmable interval down-counter with prescaler and auto-reload"}, {"name": "INTC", "chip_select": "CS_INTC", "start_addr": "0x4060", "end_addr": "0x407F", "size_bytes": 32, "wait_states": 2, "is_mmio": true, "access_summary": "MMIO (RO/RW)", "boolean_expr": "CS_MMIO \u00b7 !A7 \u00b7 A6 \u00b7 A5", "description": "Interrupt & system status controller (IRQ aggregation, cycle & fault counters)"}], "decode_counts": {"CS_ROM": 4, "CS_RAM": 6, "CS_GPIO": 10, "CS_UART": 15, "CS_TIMER": 5, "CS_INTC": 6, "UNMAPPED": 3}, "rom_stats": {"name": "ROM", "size_bytes": 4096, "read_only": true, "read_count": 3, "write_count": 0, "bytes_read": 9, "bytes_written": 0, "unique_bytes_touched": 9, "utilization_pct": 0.22}, "ram_stats": {"name": "RAM", "size_bytes": 4096, "read_only": false, "read_count": 4, "write_count": 1, "bytes_read": 8, "bytes_written": 4, "unique_bytes_touched": 4, "utilization_pct": 0.1, "dirty_bytes": 4}, "rom_dump": [{"offset": "0x000", "hex": "10 00 00 00 EF BE AD DE 00 02 01 00 FF 1F 00 10", "ascii": "................"}, {"offset": "0x010", "hex": "01 00 00 13 00 40 00 24 FF 00 00 35 00 00 00 46", "ascii": ".....@.$...5...F"}, {"offset": "0x020", "hex": "4D 4D 49 4F 2D 42 55 53 2D 53 49 4D 20 76 31 2E", "ascii": "MMIO-BUS-SIM v1."}, {"offset": "0x030", "hex": "32 20 42 4F 4F 54 20 52 4F 4D 20 4F 4B 00 00 00", "ascii": "2 BOOT ROM OK..."}], "ram_dump": [{"offset": "0x000", "hex": "78 56 34 12 00 00 00 00 00 00 00 00 00 00 00 00", "ascii": "xV4............."}, {"offset": "0x010", "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00", "ascii": "................"}, {"offset": "0x020", "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00", "ascii": "................"}, {"offset": "0x030", "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00", "ascii": "................"}], "peripherals": {"GPIO": [{"address": "0x4000", "offset": "0x00", "name": "GPIO_DIR", "policy": "RW", "reset": "0x00000000", "value": "0x0000000F", "width_bits": 8, "description": "Pin direction (1=output, 0=input)", "bit_fields": {}}, {"address": "0x4004", "offset": "0x04", "name": "GPIO_OUT", "policy": "RW", "reset": "0x00000000", "value": "0x00000005", "width_bits": 8, "description": "Output latch value for output pins", "bit_fields": {}}, {"address": "0x4008", "offset": "0x08", "name": "GPIO_IN", "policy": "RO", "reset": "0x00000000", "value": "0x00000055", "width_bits": 8, "description": "Sampled pin states (DIR=1->OUT, DIR=0->EXT)", "bit_fields": {}}, {"address": "0x400C", "offset": "0x0C", "name": "GPIO_INT_EN", "policy": "RW", "reset": "0x00000000", "value": "0x00000010", "width_bits": 8, "description": "Rising-edge IRQ enable mask", "bit_fields": {}}, {"address": "0x4010", "offset": "0x10", "name": "GPIO_INT_STAT", "policy": "W1C", "reset": "0x00000000", "value": "0x00000000", "width_bits": 8, "description": "Latched IRQ flags (W1C)", "bit_fields": {}}, {"address": "0x4014", "offset": "0x14", "name": "GPIO_TOGGLE", "policy": "WO", "reset": "0x00000000", "value": "0x0000000F", "width_bits": 8, "description": "Write 1 bits to toggle GPIO_OUT", "bit_fields": {}}], "UART": [{"address": "0x4020", "offset": "0x00", "name": "UART_TX_DATA", "policy": "WO", "reset": "0x00000000", "value": "0x00000000", "width_bits": 8, "description": "Transmit byte FIFO input", "bit_fields": {}}, {"address": "0x4024", "offset": "0x04", "name": "UART_RX_DATA", "policy": "RO", "reset": "0x00000000", "value": "0x00000000", "width_bits": 8, "description": "Receive byte FIFO output (pops on read)", "bit_fields": {}}, {"address": "0x4028", "offset": "0x08", "name": "UART_STATUS", "policy": "RO", "reset": "0x00000003", "value": "0x00000003", "width_bits": 8, "description": "UART FIFO & error status flags", "bit_fields": {"0": "TX_READY", "1": "TX_EMPTY", "2": "RX_AVAIL", "3": "RX_FULL", "4": "OVERRUN", "5": "TX_FULL"}}, {"address": "0x402C", "offset": "0x0C", "name": "UART_CTRL", "policy": "RW", "reset": "0x00000003", "value": "0x0000000F", "width_bits": 8, "description": "TX/RX enable, loopback, and IRQ enable", "bit_fields": {"0": "TX_EN", "1": "RX_EN", "2": "LOOPBACK", "3": "RX_INT_EN", "4": "TX_INT_EN"}}, {"address": "0x4030", "offset": "0x10", "name": "UART_BAUD_DIV", "policy": "RW", "reset": "0x00000068", "value": "0x00000068", "width_bits": 16, "description": "Baud rate clock divisor", "bit_fields": {}}, {"address": "0x4034", "offset": "0x14", "name": "UART_ERR_CLR", "policy": "W1C", "reset": "0x00000000", "value": "0x00000000", "width_bits": 8, "description": "Write bit4 (0x10) to clear OVERRUN", "bit_fields": {}}], "TIMER": [{"address": "0x4040", "offset": "0x00", "name": "TIMER_CTRL", "policy": "RW", "reset": "0x00000000", "value": "0x00000007", "width_bits": 8, "description": "Timer enable, auto-reload, and interrupt enable", "bit_fields": {"0": "ENABLE", "1": "AUTO_RELOAD", "2": "INT_EN"}}, {"address": "0x4044", "offset": "0x04", "name": "TIMER_LOAD", "policy": "RW", "reset": "0x0000000A", "value": "0x00000014", "width_bits": 32, "description": "Reload counter value", "bit_fields": {}}, {"address": "0x4048", "offset": "0x08", "name": "TIMER_COUNT", "policy": "RO", "reset": "0x0000000A", "value": "0x00000014", "width_bits": 32, "description": "Current down-counter value", "bit_fields": {}}, {"address": "0x404C", "offset": "0x0C", "name": "TIMER_STATUS", "policy": "W1C", "reset": "0x00000000", "value": "0x00000001", "width_bits": 8, "description": "Bit0: TIMEOUT flag (W1C)", "bit_fields": {}}, {"address": "0x4050", "offset": "0x10", "name": "TIMER_PRESCALER", "policy": "RW", "reset": "0x00000001", "value": "0x00000001", "width_bits": 16, "description": "Bus cycles per timer tick", "bit_fields": {}}], "INTC": [{"address": "0x4060", "offset": "0x00", "name": "INTC_PENDING", "policy": "RO", "reset": "0x00000000", "value": "0x00000004", "width_bits": 8, "description": "Pending IRQ bits (GPIO/UART/TIMER)", "bit_fields": {}}, {"address": "0x4064", "offset": "0x04", "name": "INTC_ENABLE", "policy": "RW", "reset": "0x00000007", "value": "0x00000007", "width_bits": 8, "description": "Enabled IRQ mask (default all 3)", "bit_fields": {}}, {"address": "0x4068", "offset": "0x08", "name": "INTC_CAUSE", "policy": "RO", "reset": "0x00000000", "value": "0x00000003", "width_bits": 8, "description": "Highest-priority active IRQ (0=None,1=GPIO,2=UART,3=TIMER)", "bit_fields": {}}, {"address": "0x406C", "offset": "0x0C", "name": "SYS_CYCLE_LO", "policy": "RO", "reset": "0x00000000", "value": "0x00000091", "width_bits": 32, "description": "Elapsed system bus clock cycles", "bit_fields": {}}, {"address": "0x4070", "offset": "0x10", "name": "SYS_ERR_COUNT", "policy": "RO", "reset": "0x00000000", "value": "0x00000009", "width_bits": 32, "description": "Total bus fault/error count", "bit_fields": {}}, {"address": "0x4074", "offset": "0x14", "name": "SYS_LAST_ERR_ADDR", "policy": "RO", "reset": "0x00000000", "value": "0x00004090", "width_bits": 32, "description": "Address of last faulting access", "bit_fields": {}}]}}, "trace": [{"tx_id": 1, "start_cycle": 0, "end_cycle": 1, "latency_cycles": 1, "wait_states": 0, "master": "CPU", "op": "READ", "address": "0x0000", "address_bin": "0000000000000000", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000010", "target": "ROM", "chip_select": "CS_ROM", "offset": "0x000", "register_name": null, "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Read ROM reset vector", "side_effects": []}, {"tx_id": 2, "start_cycle": 1, "end_cycle": 2, "latency_cycles": 1, "wait_states": 0, "master": "CPU", "op": "READ", "address": "0x0004", "address_bin": "0000000000000100", "size": 4, "size_label": "W", "requested_value": null, "data": "0xDEADBEEF", "target": "ROM", "chip_select": "CS_ROM", "offset": "0x004", "register_name": null, "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Read ROM magic signature", "side_effects": []}, {"tx_id": 3, "start_cycle": 2, "end_cycle": 3, "latency_cycles": 1, "wait_states": 0, "master": "CPU", "op": "READ", "address": "0x0104", "address_bin": "0000000100000100", "size": 1, "size_label": "B", "requested_value": null, "data": "0x00000062", "target": "ROM", "chip_select": "CS_ROM", "offset": "0x104", "register_name": null, "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Read ROM LUT byte entry #4", "side_effects": []}, {"tx_id": 4, "start_cycle": 3, "end_cycle": 5, "latency_cycles": 2, "wait_states": 1, "master": "CPU", "op": "WRITE", "address": "0x1000", "address_bin": "0001000000000000", "size": 4, "size_label": "W", "requested_value": "0x12345678", "data": "0x12345678", "target": "RAM", "chip_select": "CS_RAM", "offset": "0x000", "register_name": null, "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Write 32-bit word to RAM[0x000]", "side_effects": []}, {"tx_id": 5, "start_cycle": 5, "end_cycle": 7, "latency_cycles": 2, "wait_states": 1, "master": "CPU", "op": "READ", "address": "0x1000", "address_bin": "0001000000000000", "size": 4, "size_label": "W", "requested_value": null, "data": "0x12345678", "target": "RAM", "chip_select": "CS_RAM", "offset": "0x000", "register_name": null, "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Verify RAM word readback", "side_effects": []}, {"tx_id": 6, "start_cycle": 7, "end_cycle": 9, "latency_cycles": 2, "wait_states": 1, "master": "CPU", "op": "READ", "address": "0x1000", "address_bin": "0001000000000000", "size": 1, "size_label": "B", "requested_value": null, "data": "0x00000078", "target": "RAM", "chip_select": "CS_RAM", "offset": "0x000", "register_name": null, "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Verify little-endian LSB at +0x0", "side_effects": []}, {"tx_id": 7, "start_cycle": 9, "end_cycle": 11, "latency_cycles": 2, "wait_states": 1, "master": "CPU", "op": "READ", "address": "0x1003", "address_bin": "0001000000000011", "size": 1, "size_label": "B", "requested_value": null, "data": "0x00000012", "target": "RAM", "chip_select": "CS_RAM", "offset": "0x003", "register_name": null, "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Verify little-endian MSB at +0x3", "side_effects": []}, {"tx_id": 8, "start_cycle": 11, "end_cycle": 13, "latency_cycles": 2, "wait_states": 1, "master": "CPU", "op": "READ", "address": "0x1002", "address_bin": "0001000000000010", "size": 2, "size_label": "H", "requested_value": null, "data": "0x00001234", "target": "RAM", "chip_select": "CS_RAM", "offset": "0x002", "register_name": null, "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Verify upper halfword at +0x2", "side_effects": []}, {"tx_id": 9, "start_cycle": 13, "end_cycle": 16, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4000", "address_bin": "0100000000000000", "size": 4, "size_label": "W", "requested_value": "0x0000000F", "data": "0x0000000F", "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x000", "register_name": "GPIO_DIR", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "GPIO_DIR: pins[3:0]=OUT, pins[7:4]=IN", "side_effects": []}, {"tx_id": 10, "start_cycle": 16, "end_cycle": 19, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4004", "address_bin": "0100000000000100", "size": 4, "size_label": "W", "requested_value": "0x0000000A", "data": "0x0000000A", "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x004", "register_name": "GPIO_OUT", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "GPIO_OUT: drive LEDs 0b1010", "side_effects": []}, {"tx_id": 11, "start_cycle": 19, "end_cycle": 22, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4014", "address_bin": "0100000000010100", "size": 4, "size_label": "W", "requested_value": "0x0000000F", "data": "0x00000005", "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x014", "register_name": "GPIO_TOGGLE", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "GPIO_TOGGLE: invert pins[3:0] -> 0x05", "side_effects": ["GPIO_OUT toggled by 0x0F (0x0A -> 0x05)"]}, {"tx_id": 12, "start_cycle": 22, "end_cycle": 25, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4004", "address_bin": "0100000000000100", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000005", "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x004", "register_name": "GPIO_OUT", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Read back GPIO_OUT after toggle", "side_effects": []}, {"tx_id": 13, "start_cycle": 25, "end_cycle": 28, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x400C", "address_bin": "0100000000001100", "size": 4, "size_label": "W", "requested_value": "0x00000010", "data": "0x00000010", "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x00C", "register_name": "GPIO_INT_EN", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "GPIO_INT_EN: enable rising-edge IRQ on pin4", "side_effects": []}, {"tx_id": 14, "start_cycle": 28, "end_cycle": 31, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4008", "address_bin": "0100000000001000", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000055", "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x008", "register_name": "GPIO_IN", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 1, "note": "Read GPIO_IN (ext 0x50 | out 0x05 = 0x55)", "side_effects": []}, {"tx_id": 15, "start_cycle": 31, "end_cycle": 34, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4068", "address_bin": "0100000001101000", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000001", "target": "INTC", "chip_select": "CS_INTC", "offset": "0x008", "register_name": "INTC_CAUSE", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 1, "note": "Read INTC_CAUSE (expect GPIO=1)", "side_effects": []}, {"tx_id": 16, "start_cycle": 34, "end_cycle": 37, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4010", "address_bin": "0100000000010000", "size": 4, "size_label": "W", "requested_value": "0x00000010", "data": "0x00000000", "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x010", "register_name": "GPIO_INT_STAT", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "W1C clear GPIO_INT_STAT bit4", "side_effects": ["GPIO_INT_STAT W1C cleared 0x10 (0x10 -> 0x00)"]}, {"tx_id": 17, "start_cycle": 37, "end_cycle": 40, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x402C", "address_bin": "0100000000101100", "size": 4, "size_label": "W", "requested_value": "0x0000000F", "data": "0x0000000F", "target": "UART", "chip_select": "CS_UART", "offset": "0x00C", "register_name": "UART_CTRL", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "UART_CTRL: TX_EN|RX_EN|LOOPBACK|RX_INT_EN", "side_effects": []}, {"tx_id": 18, "start_cycle": 40, "end_cycle": 43, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4020", "address_bin": "0100000000100000", "size": 1, "size_label": "B", "requested_value": "0x00000048", "data": "0x00000048", "target": "UART", "chip_select": "CS_UART", "offset": "0x000", "register_name": "UART_TX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Send UART greeting in loopback ('H')", "side_effects": ["UART TX 'H' (0x48)", "UART loopback -> RX FIFO (depth=1)"]}, {"tx_id": 19, "start_cycle": 43, "end_cycle": 46, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4020", "address_bin": "0100000000100000", "size": 1, "size_label": "B", "requested_value": "0x00000045", "data": "0x00000045", "target": "UART", "chip_select": "CS_UART", "offset": "0x000", "register_name": "UART_TX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Send UART greeting in loopback ('E')", "side_effects": ["UART TX 'E' (0x45)", "UART loopback -> RX FIFO (depth=2)"]}, {"tx_id": 20, "start_cycle": 46, "end_cycle": 49, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4020", "address_bin": "0100000000100000", "size": 1, "size_label": "B", "requested_value": "0x0000004C", "data": "0x0000004C", "target": "UART", "chip_select": "CS_UART", "offset": "0x000", "register_name": "UART_TX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Send UART greeting in loopback ('L')", "side_effects": ["UART TX 'L' (0x4C)", "UART loopback -> RX FIFO (depth=3)"]}, {"tx_id": 21, "start_cycle": 49, "end_cycle": 52, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4020", "address_bin": "0100000000100000", "size": 1, "size_label": "B", "requested_value": "0x0000004C", "data": "0x0000004C", "target": "UART", "chip_select": "CS_UART", "offset": "0x000", "register_name": "UART_TX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Send UART greeting in loopback ('L')", "side_effects": ["UART TX 'L' (0x4C)", "UART loopback -> RX FIFO (depth=4)"]}, {"tx_id": 22, "start_cycle": 52, "end_cycle": 55, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4020", "address_bin": "0100000000100000", "size": 1, "size_label": "B", "requested_value": "0x0000004F", "data": "0x0000004F", "target": "UART", "chip_select": "CS_UART", "offset": "0x000", "register_name": "UART_TX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Send UART greeting in loopback ('O')", "side_effects": ["UART TX 'O' (0x4F)", "UART loopback -> RX FIFO (depth=5)"]}, {"tx_id": 23, "start_cycle": 55, "end_cycle": 58, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4020", "address_bin": "0100000000100000", "size": 1, "size_label": "B", "requested_value": "0x00000021", "data": "0x00000021", "target": "UART", "chip_select": "CS_UART", "offset": "0x000", "register_name": "UART_TX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Send UART greeting in loopback ('!')", "side_effects": ["UART TX '!' (0x21)", "UART loopback -> RX FIFO (depth=6)"]}, {"tx_id": 24, "start_cycle": 58, "end_cycle": 61, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4028", "address_bin": "0100000000101000", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000007", "target": "UART", "chip_select": "CS_UART", "offset": "0x008", "register_name": "UART_STATUS", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Check UART_STATUS RX_AVAIL bit", "side_effects": []}, {"tx_id": 25, "start_cycle": 61, "end_cycle": 64, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4024", "address_bin": "0100000000100100", "size": 1, "size_label": "B", "requested_value": null, "data": "0x00000048", "target": "UART", "chip_select": "CS_UART", "offset": "0x004", "register_name": "UART_RX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Pop 'H' from UART RX FIFO", "side_effects": ["UART RX popped 'H' (0x48), remaining=5"]}, {"tx_id": 26, "start_cycle": 64, "end_cycle": 67, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4024", "address_bin": "0100000000100100", "size": 1, "size_label": "B", "requested_value": null, "data": "0x00000045", "target": "UART", "chip_select": "CS_UART", "offset": "0x004", "register_name": "UART_RX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Pop 'E' from UART RX FIFO", "side_effects": ["UART RX popped 'E' (0x45), remaining=4"]}, {"tx_id": 27, "start_cycle": 67, "end_cycle": 70, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4024", "address_bin": "0100000000100100", "size": 1, "size_label": "B", "requested_value": null, "data": "0x0000004C", "target": "UART", "chip_select": "CS_UART", "offset": "0x004", "register_name": "UART_RX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Pop 'L' from UART RX FIFO", "side_effects": ["UART RX popped 'L' (0x4C), remaining=3"]}, {"tx_id": 28, "start_cycle": 70, "end_cycle": 73, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4024", "address_bin": "0100000000100100", "size": 1, "size_label": "B", "requested_value": null, "data": "0x0000004C", "target": "UART", "chip_select": "CS_UART", "offset": "0x004", "register_name": "UART_RX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Pop 'L' from UART RX FIFO", "side_effects": ["UART RX popped 'L' (0x4C), remaining=2"]}, {"tx_id": 29, "start_cycle": 73, "end_cycle": 76, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4024", "address_bin": "0100000000100100", "size": 1, "size_label": "B", "requested_value": null, "data": "0x0000004F", "target": "UART", "chip_select": "CS_UART", "offset": "0x004", "register_name": "UART_RX_DATA", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 2, "note": "Pop 'O' from UART RX FIFO", "side_effects": ["UART RX popped 'O' (0x4F), remaining=1"]}, {"tx_id": 30, "start_cycle": 76, "end_cycle": 79, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4024", "address_bin": "0100000000100100", "size": 1, "size_label": "B", "requested_value": null, "data": "0x00000021", "target": "UART", "chip_select": "CS_UART", "offset": "0x004", "register_name": "UART_RX_DATA", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Pop '!' from UART RX FIFO", "side_effects": ["UART RX popped '!' (0x21), remaining=0"]}, {"tx_id": 31, "start_cycle": 79, "end_cycle": 82, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4044", "address_bin": "0100000001000100", "size": 4, "size_label": "W", "requested_value": "0x00000014", "data": "0x00000014", "target": "TIMER", "chip_select": "CS_TIMER", "offset": "0x004", "register_name": "TIMER_LOAD", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "TIMER_LOAD = 20 ticks", "side_effects": ["TIMER_COUNT reloaded to 20"]}, {"tx_id": 32, "start_cycle": 82, "end_cycle": 85, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4050", "address_bin": "0100000001010000", "size": 4, "size_label": "W", "requested_value": "0x00000001", "data": "0x00000001", "target": "TIMER", "chip_select": "CS_TIMER", "offset": "0x010", "register_name": "TIMER_PRESCALER", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "TIMER_PRESCALER = 1", "side_effects": ["TIMER_PRESCALER set to 1"]}, {"tx_id": 33, "start_cycle": 85, "end_cycle": 88, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4040", "address_bin": "0100000001000000", "size": 4, "size_label": "W", "requested_value": "0x00000007", "data": "0x00000007", "target": "TIMER", "chip_select": "CS_TIMER", "offset": "0x000", "register_name": "TIMER_CTRL", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "TIMER_CTRL: ENABLE|AUTO_RELOAD|INT_EN", "side_effects": []}, {"tx_id": 34, "start_cycle": 106, "end_cycle": 109, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x404C", "address_bin": "0100000001001100", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000001", "target": "TIMER", "chip_select": "CS_TIMER", "offset": "0x00C", "register_name": "TIMER_STATUS", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 3, "note": "Verify TIMER_STATUS TIMEOUT=1", "side_effects": []}, {"tx_id": 35, "start_cycle": 109, "end_cycle": 112, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4068", "address_bin": "0100000001101000", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000003", "target": "INTC", "chip_select": "CS_INTC", "offset": "0x008", "register_name": "INTC_CAUSE", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 3, "note": "Verify INTC_CAUSE = TIMER(3)", "side_effects": []}, {"tx_id": 36, "start_cycle": 112, "end_cycle": 115, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x404C", "address_bin": "0100000001001100", "size": 4, "size_label": "W", "requested_value": "0x00000001", "data": "0x00000000", "target": "TIMER", "chip_select": "CS_TIMER", "offset": "0x00C", "register_name": "TIMER_STATUS", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "W1C clear TIMER_STATUS", "side_effects": ["TIMER_STATUS W1C cleared 0x01 (0x01 -> 0x00)"]}, {"tx_id": 37, "start_cycle": 115, "end_cycle": 118, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x406C", "address_bin": "0100000001101100", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000073", "target": "INTC", "chip_select": "CS_INTC", "offset": "0x00C", "register_name": "SYS_CYCLE_LO", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Read SYS_CYCLE_LO telemetry counter", "side_effects": []}, {"tx_id": 38, "start_cycle": 118, "end_cycle": 121, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4070", "address_bin": "0100000001110000", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000000", "target": "INTC", "chip_select": "CS_INTC", "offset": "0x010", "register_name": "SYS_ERR_COUNT", "status": "OK", "bus_err": false, "irq_asserted": false, "irq_cause": 0, "note": "Read SYS_ERR_COUNT (expect 0 faults)", "side_effects": []}, {"tx_id": 39, "start_cycle": 121, "end_cycle": 122, "latency_cycles": 1, "wait_states": 0, "master": "CPU", "op": "WRITE", "address": "0x0000", "address_bin": "0000000000000000", "size": 4, "size_label": "W", "requested_value": "0x11112222", "data": null, "target": "ROM", "chip_select": "CS_ROM", "offset": "0x000", "register_name": null, "status": "BUS_ERR_READ_ONLY", "bus_err": true, "irq_asserted": false, "irq_cause": 0, "note": "Illegal write to Boot ROM", "side_effects": ["ROM: write blocked (read-only memory)"]}, {"tx_id": 40, "start_cycle": 122, "end_cycle": 123, "latency_cycles": 1, "wait_states": 0, "master": "CPU", "op": "READ", "address": "0x2500", "address_bin": "0010010100000000", "size": 4, "size_label": "W", "requested_value": null, "data": null, "target": "UNMAPPED", "chip_select": "NONE", "offset": null, "register_name": null, "status": "BUS_ERR_UNMAPPED", "bus_err": true, "irq_asserted": false, "irq_cause": 0, "note": "Read unmapped gap (0x2000-0x3FFF)", "side_effects": ["No slave asserted CS for 0x2500"]}, {"tx_id": 41, "start_cycle": 123, "end_cycle": 124, "latency_cycles": 1, "wait_states": 0, "master": "CPU", "op": "WRITE", "address": "0x9000", "address_bin": "1001000000000000", "size": 4, "size_label": "W", "requested_value": "0x000000AA", "data": null, "target": "UNMAPPED", "chip_select": "NONE", "offset": null, "register_name": null, "status": "BUS_ERR_UNMAPPED", "bus_err": true, "irq_asserted": false, "irq_cause": 0, "note": "Write high unmapped address", "side_effects": ["No slave asserted CS for 0x9000"]}, {"tx_id": 42, "start_cycle": 124, "end_cycle": 126, "latency_cycles": 2, "wait_states": 1, "master": "CPU", "op": "READ", "address": "0x1002", "address_bin": "0001000000000010", "size": 4, "size_label": "W", "requested_value": null, "data": null, "target": "RAM", "chip_select": "CS_RAM", "offset": "0x002", "register_name": null, "status": "BUS_ERR_UNALIGNED", "bus_err": true, "irq_asserted": true, "irq_cause": 3, "note": "Unaligned 32-bit RAM read", "side_effects": ["RAM: access rejected (BUS_ERR_UNALIGNED)", "TIMER timeout reached (TIMEOUT=1)"]}, {"tx_id": 43, "start_cycle": 126, "end_cycle": 129, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "WRITE", "address": "0x4008", "address_bin": "0100000000001000", "size": 4, "size_label": "W", "requested_value": "0x000000FF", "data": null, "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x008", "register_name": "GPIO_IN", "status": "BUS_ERR_READ_ONLY", "bus_err": true, "irq_asserted": true, "irq_cause": 3, "note": "Illegal write to RO GPIO_IN", "side_effects": ["GPIO.GPIO_IN is read-only"]}, {"tx_id": 44, "start_cycle": 129, "end_cycle": 132, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4014", "address_bin": "0100000000010100", "size": 4, "size_label": "W", "requested_value": null, "data": null, "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x014", "register_name": "GPIO_TOGGLE", "status": "BUS_ERR_WRITE_ONLY", "bus_err": true, "irq_asserted": true, "irq_cause": 3, "note": "Illegal read of WO GPIO_TOGGLE", "side_effects": ["GPIO.GPIO_TOGGLE is write-only"]}, {"tx_id": 45, "start_cycle": 132, "end_cycle": 135, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4020", "address_bin": "0100000000100000", "size": 4, "size_label": "W", "requested_value": null, "data": null, "target": "UART", "chip_select": "CS_UART", "offset": "0x000", "register_name": "UART_TX_DATA", "status": "BUS_ERR_WRITE_ONLY", "bus_err": true, "irq_asserted": true, "irq_cause": 3, "note": "Illegal read of WO UART_TX_DATA", "side_effects": ["UART.UART_TX_DATA is write-only"]}, {"tx_id": 46, "start_cycle": 135, "end_cycle": 138, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4018", "address_bin": "0100000000011000", "size": 4, "size_label": "W", "requested_value": null, "data": null, "target": "GPIO", "chip_select": "CS_GPIO", "offset": "0x018", "register_name": null, "status": "BUS_ERR_RESERVED_REG", "bus_err": true, "irq_asserted": true, "irq_cause": 3, "note": "Access reserved GPIO offset +0x18", "side_effects": ["GPIO: invalid register read at +0x18 (BUS_ERR_RESERVED_REG)"]}, {"tx_id": 47, "start_cycle": 138, "end_cycle": 139, "latency_cycles": 1, "wait_states": 0, "master": "CPU", "op": "READ", "address": "0x4090", "address_bin": "0100000010010000", "size": 4, "size_label": "W", "requested_value": null, "data": null, "target": "UNMAPPED", "chip_select": "NONE", "offset": null, "register_name": null, "status": "BUS_ERR_UNMAPPED", "bus_err": true, "irq_asserted": true, "irq_cause": 3, "note": "Access reserved MMIO expansion 0x4090", "side_effects": ["No slave asserted CS for 0x4090"]}, {"tx_id": 48, "start_cycle": 139, "end_cycle": 142, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4070", "address_bin": "0100000001110000", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00000009", "target": "INTC", "chip_select": "CS_INTC", "offset": "0x010", "register_name": "SYS_ERR_COUNT", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 3, "note": "Verify SYS_ERR_COUNT equals 9", "side_effects": []}, {"tx_id": 49, "start_cycle": 142, "end_cycle": 145, "latency_cycles": 3, "wait_states": 2, "master": "CPU", "op": "READ", "address": "0x4074", "address_bin": "0100000001110100", "size": 4, "size_label": "W", "requested_value": null, "data": "0x00004090", "target": "INTC", "chip_select": "CS_INTC", "offset": "0x014", "register_name": "SYS_LAST_ERR_ADDR", "status": "OK", "bus_err": false, "irq_asserted": true, "irq_cause": 3, "note": "Verify SYS_LAST_ERR_ADDR = 0x4090", "side_effects": ["TIMER timeout reached (TIMEOUT=1)"]}], "benchmark": {"workload_name": "Mixed 200-Transaction System Bus Benchmark", "workload_description": "Balanced synthetic workload spanning Boot ROM (18%), System RAM (42%), GPIO (12%), UART (12%), Timer/INTC (8%), and fault probes (6%) with multi-width accesses.", "assumed_clock_mhz": 10.0, "realistic": {"label": "Realistic Wait-State Bus (ROM=1, RAM=2, MMIO=3 cyc)", "use_wait_states": true, "total_transactions": 200, "successful_transactions": 188, "fault_transactions": 12, "fault_rate_pct": 6.0, "reads": 126, "writes": 74, "read_pct": 63.0, "write_pct": 37.0, "elapsed_cycles": 434, "transaction_cycles": 434, "wait_state_cycles": 234, "wait_overhead_pct": 53.92, "bus_utilization_pct": 100.0, "avg_cycles_per_tx": 2.17, "bytes_transferred": 604, "throughput_bytes_per_cycle": 1.392, "effective_tx_per_100_cycles": 43.32, "irq_observed_tx": 188, "rom_utilization_pct": 1.07, "ram_utilization_pct": 3.61, "by_target": {"UART": {"count": 27, "reads": 14, "writes": 13, "faults": 2, "cycles": 81, "wait_states": 54, "bytes": 28, "share_pct": 13.5, "avg_latency": 3.0}, "GPIO": {"count": 29, "reads": 14, "writes": 15, "faults": 4, "cycles": 87, "wait_states": 58, "bytes": 100, "share_pct": 14.5, "avg_latency": 3.0}, "TIMER": {"count": 10, "reads": 8, "writes": 2, "faults": 0, "cycles": 30, "wait_states": 20, "bytes": 40, "share_pct": 5.0, "avg_latency": 3.0}, "ROM": {"count": 38, "reads": 36, "writes": 2, "faults": 2, "cycles": 38, "wait_states": 0, "bytes": 108, "share_pct": 19.0, "avg_latency": 1.0}, "RAM": {"count": 86, "reads": 44, "writes": 42, "faults": 2, "cycles": 172, "wait_states": 86, "bytes": 296, "share_pct": 43.0, "avg_latency": 2.0}, "INTC": {"count": 8, "reads": 8, "writes": 0, "faults": 0, "cycles": 24, "wait_states": 16, "bytes": 32, "share_pct": 4.0, "avg_latency": 3.0}, "UNMAPPED": {"count": 2, "reads": 2, "writes": 0, "faults": 2, "cycles": 2, "wait_states": 0, "bytes": 0, "share_pct": 1.0, "avg_latency": 1.0}}, "size_distribution": {"1B (Byte)": 36, "2B (Halfword)": 20, "4B (Word)": 144}}, "ideal": {"label": "Ideal Zero-Wait-State Bus (1 cyc uniform)", "use_wait_states": false, "total_transactions": 200, "successful_transactions": 188, "fault_transactions": 12, "fault_rate_pct": 6.0, "reads": 126, "writes": 74, "read_pct": 63.0, "write_pct": 37.0, "elapsed_cycles": 200, "transaction_cycles": 200, "wait_state_cycles": 0, "wait_overhead_pct": 0.0, "bus_utilization_pct": 100.0, "avg_cycles_per_tx": 1.0, "bytes_transferred": 604, "throughput_bytes_per_cycle": 3.02, "effective_tx_per_100_cycles": 94.0, "irq_observed_tx": 186, "rom_utilization_pct": 1.07, "ram_utilization_pct": 3.61, "by_target": {"UART": {"count": 27, "reads": 14, "writes": 13, "faults": 2, "cycles": 27, "wait_states": 0, "bytes": 28, "share_pct": 13.5, "avg_latency": 1.0}, "GPIO": {"count": 29, "reads": 14, "writes": 15, "faults": 4, "cycles": 29, "wait_states": 0, "bytes": 100, "share_pct": 14.5, "avg_latency": 1.0}, "TIMER": {"count": 10, "reads": 8, "writes": 2, "faults": 0, "cycles": 10, "wait_states": 0, "bytes": 40, "share_pct": 5.0, "avg_latency": 1.0}, "ROM": {"count": 38, "reads": 36, "writes": 2, "faults": 2, "cycles": 38, "wait_states": 0, "bytes": 108, "share_pct": 19.0, "avg_latency": 1.0}, "RAM": {"count": 86, "reads": 44, "writes": 42, "faults": 2, "cycles": 86, "wait_states": 0, "bytes": 296, "share_pct": 43.0, "avg_latency": 1.0}, "INTC": {"count": 8, "reads": 8, "writes": 0, "faults": 0, "cycles": 8, "wait_states": 0, "bytes": 32, "share_pct": 4.0, "avg_latency": 1.0}, "UNMAPPED": {"count": 2, "reads": 2, "writes": 0, "faults": 2, "cycles": 2, "wait_states": 0, "bytes": 0, "share_pct": 1.0, "avg_latency": 1.0}}, "size_distribution": {"1B (Byte)": 36, "2B (Halfword)": 20, "4B (Word)": 144}}, "comparison": {"cycle_penalty": 234, "slowdown_factor": 2.17, "ideal_throughput_speedup": 2.17, "realistic_bandwidth_mbs_at_10mhz": 13.92, "ideal_bandwidth_mbs_at_10mhz": 30.2}}};
+
+let state = {
+  cycle: 0,
+  errCount: 0,
+  lastErrAddr: 0,
+  selectedPeri: 'GPIO',
+  trace: [],
+  peripherals: {},
+  uartTx: '',
+  rom: new Uint8Array(4096),
+  ram: new Uint8Array(4096),
+  ramTouched: new Set(),
+  gpioExt: 0,
+  uartTxFifo: [],
+  uartRxFifo: [],
+  timerPrescaleAcc: 0,
+  regs: {}
+};
+
+function initFromEmbedded() {
+  const snap = INITIAL_DATA.snapshot;
+  state.cycle = snap.cycle;
+  state.errCount = snap.err_count;
+  state.lastErrAddr = parseInt(snap.last_err_addr, 16) || 0;
+  state.trace = INITIAL_DATA.trace.slice();
+  state.uartTx = snap.uart_tx_text || '';
+  state.peripherals = JSON.parse(JSON.stringify(snap.peripherals));
+  state.gpioExt = parseInt(snap.gpio_external_pins, 16) || 0;
+  // Seed ROM signature words
+  const romDv = new DataView(state.rom.buffer);
+  romDv.setUint32(0x0000, 0x00000010, true);
+  romDv.setUint32(0x0004, 0xDEADBEEF, true);
+  romDv.setUint32(0x0008, 0x00010200, true);
+  romDv.setUint32(0x000C, 0x10001FFF, true);
+  const lut = [0x00,0x19,0x32,0x4A,0x62,0x78,0x8E,0xA2,0xB4,0xC5,0xD4,0xE1,0xEC,0xF4,0xFB,0xFF];
+  lut.forEach((b,i) => state.rom[0x100 + i] = b);
+  const ramDv = new DataView(state.ram.buffer);
+  ramDv.setUint32(0x0000, 0x12345678, true);
+  [0,1,2,3].forEach(i => state.ramTouched.add(i));
+
+  // Mirror register numeric map
+  Object.values(state.peripherals).forEach(list => {
+    list.forEach(r => { state.regs[parseInt(r.address, 16)] = parseInt(r.value, 16); });
+  });
+  renderAll();
+}
+
+function resetSim() {
+  state.cycle = 0;
+  state.errCount = 0;
+  state.lastErrAddr = 0;
+  state.trace = [];
+  state.ram.fill(0);
+  state.ramTouched.clear();
+  state.uartTx = '';
+  state.uartRxFifo = [];
+  state.uartTxFifo = [];
+  state.gpioExt = 0;
+  Object.values(state.peripherals).forEach(list => {
+    list.forEach(r => {
+      const rv = parseInt(r.reset, 16);
+      r.value = '0x' + rv.toString(16).toUpperCase().padStart(8, '0');
+      state.regs[parseInt(r.address, 16)] = rv;
+    });
+  });
+  document.getElementById('lastResult').textContent = 'Simulation reset to power-on state.';
+  renderAll();
+}
+
+function decodeAddress(addr) {
+  const inRange = addr >= 0 && addr <= 0xFFFF;
+  const b = i => (addr >> i) & 1;
+  const cs_rom = inRange && !b(15) && !b(14) && !b(13) && !b(12);
+  const cs_ram = inRange && !b(15) && !b(14) && !b(13) && b(12);
+  const cs_mmio = inRange && !b(15) && b(14) && !b(13) && !b(12) && !b(11) && !b(10) && !b(9) && !b(8);
+  const cs_gpio = cs_mmio && !b(7) && !b(6) && !b(5);
+  const cs_uart = cs_mmio && !b(7) && !b(6) && b(5);
+  const cs_timer = cs_mmio && !b(7) && b(6) && !b(5);
+  const cs_intc = cs_mmio && !b(7) && b(6) && b(5);
+  let target = 'UNMAPPED', cs = 'NONE', ws = 0, rule = '!(CS_ROM + CS_RAM + CS_MMIO)';
+  if (cs_rom) { target='ROM'; cs='CS_ROM'; ws=0; rule='!A15·!A14·!A13·!A12'; }
+  else if (cs_ram) { target='RAM'; cs='CS_RAM'; ws=1; rule='!A15·!A14·!A13·A12'; }
+  else if (cs_gpio) { target='GPIO'; cs='CS_GPIO'; ws=2; rule='CS_MMIO·!A7·!A6·!A5'; }
+  else if (cs_uart) { target='UART'; cs='CS_UART'; ws=2; rule='CS_MMIO·!A7·!A6·A5'; }
+  else if (cs_timer) { target='TIMER'; cs='CS_TIMER'; ws=2; rule='CS_MMIO·!A7·A6·!A5'; }
+  else if (cs_intc) { target='INTC'; cs='CS_INTC'; ws=2; rule='CS_MMIO·!A7·A6·A5'; }
+  return { target, cs, ws, rule, lines: { CS_ROM:cs_rom, CS_RAM:cs_ram, CS_MMIO:cs_mmio, CS_GPIO:cs_gpio, CS_UART:cs_uart, CS_TIMER:cs_timer, CS_INTC:cs_intc } };
+}
+
+function renderDecoder() {
+  const addr = parseInt(document.getElementById('addrIn').value, 16) || 0;
+  const dec = decodeAddress(addr);
+  document.getElementById('decRule').textContent = `Target: ${dec.target} | ${dec.rule}`;
+  let bitsHtml = '';
+  for (let i = 15; i >= 0; i--) {
+    const bit = (addr >> i) & 1;
+    bitsHtml += `<div class="bit ${bit ? 'hi' : ''}"><span>A${i}</span>${bit}</div>`;
+  }
+  document.getElementById('bitGrid').innerHTML = bitsHtml;
+  document.getElementById('csStrip').innerHTML = Object.entries(dec.lines)
+    .map(([k,v]) => `<span class="cs-pill ${v ? 'active' : ''}">${k}=${v?1:0}</span>`).join('');
+}
+
+function preset(op, addr, size, val) {
+  document.getElementById('opSel').value = op;
+  document.getElementById('addrIn').value = addr;
+  document.getElementById('sizeSel').value = String(size);
+  if (val !== undefined) document.getElementById('valIn').value = val;
+  renderDecoder();
+}
+
+function setRegDisplay(addr, val) {
+  state.regs[addr] = val >>> 0;
+  Object.values(state.peripherals).forEach(list => {
+    list.forEach(r => {
+      if (parseInt(r.address, 16) === addr) {
+        r.value = '0x' + (val >>> 0).toString(16).toUpperCase().padStart(8, '0');
+      }
+    });
+  });
+}
+
+function tickBus(cycles) {
+  state.cycle += cycles;
+  const ctrl = state.regs[0x4040] || 0;
+  if (ctrl & 1) {
+    let cnt = state.regs[0x4048] || 0;
+    const load = state.regs[0x4044] || 10;
+    for (let i = 0; i < cycles; i++) {
+      if (cnt > 0) cnt--;
+      if (cnt === 0) {
+        setRegDisplay(0x404C, (state.regs[0x404C] || 0) | 1);
+        cnt = (ctrl & 2) ? load : 0;
+      }
+    }
+    setRegDisplay(0x4048, cnt);
+  }
+  setRegDisplay(0x406C, state.cycle);
+  renderAll();
+}
+
+function executeOp() {
+  const op = document.getElementById('opSel').value;
+  const addr = parseInt(document.getElementById('addrIn').value, 16);
+  const size = parseInt(document.getElementById('sizeSel').value, 10);
+  const val = parseInt(document.getElementById('valIn').value, 16) >>> 0;
+  if (isNaN(addr)) return;
+  const dec = decodeAddress(addr);
+  const start = state.cycle;
+  const lat = 1 + dec.ws;
+  let status = 'OK', data = null, regName = null, busErr = false;
+
+  if (dec.target === 'UNMAPPED') {
+    status = 'BUS_ERR_UNMAPPED'; busErr = true;
+  } else if (dec.target === 'ROM' || dec.target === 'RAM') {
+    const off = addr - (dec.target === 'ROM' ? 0x0000 : 0x1000);
+    const arr = dec.target === 'ROM' ? state.rom : state.ram;
+    const dv = new DataView(arr.buffer);
+    if (off % size !== 0) { status = 'BUS_ERR_UNALIGNED'; busErr = true; }
+    else if (op === 'WRITE' && dec.target === 'ROM') { status = 'BUS_ERR_READ_ONLY'; busErr = true; }
+    else if (op === 'READ') {
+      data = size === 1 ? dv.getUint8(off) : size === 2 ? dv.getUint16(off, true) : dv.getUint32(off, true);
+      if (dec.target === 'RAM') for (let i=0;i<size;i++) state.ramTouched.add(off+i);
+    } else {
+      const mask = size === 1 ? 0xFF : size === 2 ? 0xFFFF : 0xFFFFFFFF;
+      data = val & mask;
+      if (size === 1) dv.setUint8(off, data);
+      else if (size === 2) dv.setUint16(off, data, true);
+      else dv.setUint32(off, data, true);
+      for (let i=0;i<size;i++) state.ramTouched.add(off+i);
+    }
+  } else {
+    const list = state.peripherals[dec.target];
+    const spec = list.find(r => parseInt(r.address, 16) === addr);
+    if (!spec) { status = 'BUS_ERR_RESERVED_REG'; busErr = true; }
+    else {
+      regName = spec.name;
+      if (op === 'READ' && spec.policy === 'WO') { status = 'BUS_ERR_WRITE_ONLY'; busErr = true; }
+      else if (op === 'WRITE' && spec.policy === 'RO') { status = 'BUS_ERR_READ_ONLY'; busErr = true; }
+      else if (op === 'READ') {
+        data = state.regs[addr] || 0;
+        if (addr === 0x4024 && state.uartRxFifo.length) data = state.uartRxFifo.shift();
+      } else {
+        if (spec.policy === 'W1C') {
+          data = (state.regs[addr] || 0) & ~val;
+          setRegDisplay(addr, data);
+        } else if (addr === 0x4014) {
+          const nxt = ((state.regs[0x4004] || 0) ^ val) & 0xFF;
+          setRegDisplay(0x4004, nxt);
+          setRegDisplay(addr, val & 0xFF);
+          data = nxt;
+        } else if (addr === 0x4020) {
+          const ch = val & 0xFF;
+          state.uartTx += (ch >= 32 && ch < 127) ? String.fromCharCode(ch) : '.';
+          if ((state.regs[0x402C] || 0) & 4) state.uartRxFifo.push(ch);
+          data = ch;
+        } else {
+          data = val & (spec.width_bits === 8 ? 0xFF : spec.width_bits === 16 ? 0xFFFF : 0xFFFFFFFF);
+          setRegDisplay(addr, data);
+        }
+      }
+    }
+  }
+
+  if (busErr) { state.errCount++; state.lastErrAddr = addr; setRegDisplay(0x4070, state.errCount); setRegDisplay(0x4074, addr); }
+  tickBus(lat);
+  const tx = {
+    tx_id: state.trace.length + 1,
+    start_cycle: start,
+    end_cycle: state.cycle,
+    latency_cycles: lat,
+    wait_states: dec.ws,
+    op, address: '0x' + addr.toString(16).toUpperCase().padStart(4,'0'),
+    size, target: dec.target, chip_select: dec.cs,
+    register_name: regName,
+    data: data === null ? null : '0x' + (data >>> 0).toString(16).toUpperCase().padStart(8,'0'),
+    status, bus_err: busErr, irq_asserted: false
+  };
+  state.trace.push(tx);
+  document.getElementById('lastResult').innerHTML =
+    `Tx #${tx.tx_id}: <b>${op} ${tx.address}</b> (${size}B) → CS=<b>${dec.cs}</b> · Latency=<b>${lat} cyc</b> · Data=<b>${tx.data ?? '—'}</b> · <span class="${busErr ? 'status-err' : 'status-ok'}">${status}</span>`;
+  renderAll();
+}
+
+function selectPeri(name, el) {
+  state.selectedPeri = name;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderPeri();
+}
+
+function renderPeri() {
+  const list = state.peripherals[state.selectedPeri] || [];
+  document.getElementById('periBody').innerHTML = list.map(r => `
+    <tr>
+      <td>${r.address}</td>
+      <td><b>${r.name}</b></td>
+      <td>${r.policy}</td>
+      <td style="color:var(--blue)">${r.value}</td>
+      <td style="font-family:Segoe UI,sans-serif;color:var(--muted);font-size:11px">${r.description}</td>
+    </tr>`).join('');
+  document.getElementById('uartConsole').textContent = state.uartTx || '(empty)';
+}
+
+function renderTrace() {
+  const body = document.getElementById('traceBody');
+  document.getElementById('traceCount').textContent = `${state.trace.length} entries`;
+  body.innerHTML = state.trace.slice().reverse().map(t => `
+    <tr class="${t.bus_err ? 'err-row' : ''}" onclick="preset('${t.op}','${t.address}',${t.size})" style="cursor:pointer">
+      <td>${t.tx_id}</td>
+      <td>${t.start_cycle}→${t.end_cycle}</td>
+      <td>${t.op}</td>
+      <td>${t.address}</td>
+      <td>${t.size}B</td>
+      <td>${t.register_name || t.target}</td>
+      <td>${t.data || '—'}</td>
+      <td class="${t.bus_err ? 'status-err' : 'status-ok'}">${t.status}</td>
+      <td>${t.irq_asserted ? 'HIGH' : 'low'}</td>
+    </tr>`).join('');
+}
+
+function renderBench() {
+  const b = INITIAL_DATA.benchmark;
+  const r = b.realistic;
+  document.getElementById('benchName').textContent = `${r.total_transactions} tx · ${b.assumed_clock_mhz} MHz ref`;
+  const colors = { ROM:'#0284c7', RAM:'#059669', GPIO:'#7c3aed', UART:'#c026d3', TIMER:'#ea580c', INTC:'#dc2626', UNMAPPED:'#64748b' };
+  const bars = Object.entries(r.by_target).map(([k,v]) => `
+    <div class="bar-row">
+      <span><b>${k}</b></span>
+      <div class="bar-track"><div class="bar-fill" style="width:${v.share_pct}%;background:${colors[k]||'#38bdf8'}"></div></div>
+      <span style="text-align:right;font-family:Consolas,monospace">${v.count} (${v.share_pct}%)</span>
+    </div>`).join('');
+  document.getElementById('benchBars').innerHTML = bars;
+  document.getElementById('benchSummary').innerHTML =
+    `Realistic (WS): <b>${r.elapsed_cycles} cyc</b> vs Ideal (0-WS): <b>${b.ideal.elapsed_cycles} cyc</b> ` +
+    `(<b>${b.comparison.slowdown_factor}×</b> slowdown, <b>${r.wait_overhead_pct}%</b> wait overhead). ` +
+    `Est. bandwidth @10 MHz: <b>${b.comparison.realistic_bandwidth_mbs_at_10mhz} MB/s</b>.`;
+}
+
+function renderAll() {
+  const reads = state.trace.filter(t => t.op === 'READ').length;
+  const writes = state.trace.length - reads;
+  const avgLat = state.trace.length ? (state.trace.reduce((s,t)=>s+t.latency_cycles,0)/state.trace.length).toFixed(2) : '0.00';
+  const b = INITIAL_DATA.benchmark.realistic;
+  const anyIrq = state.trace.length ? state.trace[state.trace.length-1].irq_asserted : false;
+
+  document.getElementById('kpiCycle').textContent = state.cycle;
+  document.getElementById('kpiTx').textContent = state.trace.length;
+  document.getElementById('kpiTxSub').textContent = `R: ${reads} / W: ${writes}`;
+  document.getElementById('kpiLat').textContent = avgLat;
+  document.getElementById('kpiTp').textContent = b.throughput_bytes_per_cycle;
+  document.getElementById('kpiWs').textContent = b.wait_overhead_pct + '%';
+  document.getElementById('kpiRam').textContent = ((state.ramTouched.size / 4096) * 100).toFixed(2) + '%';
+  document.getElementById('kpiErrSub').textContent = `${state.errCount} fault(s) logged`;
+  document.getElementById('irqBadge').textContent = anyIrq ? 'IRQ: HIGH' : 'IRQ: LOW';
+  document.getElementById('errBadge').textContent = `FAULTS: ${state.errCount}`;
+  renderDecoder();
+  renderPeri();
+  renderTrace();
+  renderBench();
+}
+
+initFromEmbedded();
+</script>
+</body>
+</html>

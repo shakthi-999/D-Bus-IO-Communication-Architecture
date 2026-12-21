@@ -1,0 +1,228 @@
+{
+  "workload_name": "Mixed 200-Transaction System Bus Benchmark",
+  "workload_description": "Balanced synthetic workload spanning Boot ROM (18%), System RAM (42%), GPIO (12%), UART (12%), Timer/INTC (8%), and fault probes (6%) with multi-width accesses.",
+  "assumed_clock_mhz": 10.0,
+  "realistic": {
+    "label": "Realistic Wait-State Bus (ROM=1, RAM=2, MMIO=3 cyc)",
+    "use_wait_states": true,
+    "total_transactions": 200,
+    "successful_transactions": 188,
+    "fault_transactions": 12,
+    "fault_rate_pct": 6.0,
+    "reads": 126,
+    "writes": 74,
+    "read_pct": 63.0,
+    "write_pct": 37.0,
+    "elapsed_cycles": 434,
+    "transaction_cycles": 434,
+    "wait_state_cycles": 234,
+    "wait_overhead_pct": 53.92,
+    "bus_utilization_pct": 100.0,
+    "avg_cycles_per_tx": 2.17,
+    "bytes_transferred": 604,
+    "throughput_bytes_per_cycle": 1.392,
+    "effective_tx_per_100_cycles": 43.32,
+    "irq_observed_tx": 188,
+    "rom_utilization_pct": 1.07,
+    "ram_utilization_pct": 3.61,
+    "by_target": {
+      "UART": {
+        "count": 27,
+        "reads": 14,
+        "writes": 13,
+        "faults": 2,
+        "cycles": 81,
+        "wait_states": 54,
+        "bytes": 28,
+        "share_pct": 13.5,
+        "avg_latency": 3.0
+      },
+      "GPIO": {
+        "count": 29,
+        "reads": 14,
+        "writes": 15,
+        "faults": 4,
+        "cycles": 87,
+        "wait_states": 58,
+        "bytes": 100,
+        "share_pct": 14.5,
+        "avg_latency": 3.0
+      },
+      "TIMER": {
+        "count": 10,
+        "reads": 8,
+        "writes": 2,
+        "faults": 0,
+        "cycles": 30,
+        "wait_states": 20,
+        "bytes": 40,
+        "share_pct": 5.0,
+        "avg_latency": 3.0
+      },
+      "ROM": {
+        "count": 38,
+        "reads": 36,
+        "writes": 2,
+        "faults": 2,
+        "cycles": 38,
+        "wait_states": 0,
+        "bytes": 108,
+        "share_pct": 19.0,
+        "avg_latency": 1.0
+      },
+      "RAM": {
+        "count": 86,
+        "reads": 44,
+        "writes": 42,
+        "faults": 2,
+        "cycles": 172,
+        "wait_states": 86,
+        "bytes": 296,
+        "share_pct": 43.0,
+        "avg_latency": 2.0
+      },
+      "INTC": {
+        "count": 8,
+        "reads": 8,
+        "writes": 0,
+        "faults": 0,
+        "cycles": 24,
+        "wait_states": 16,
+        "bytes": 32,
+        "share_pct": 4.0,
+        "avg_latency": 3.0
+      },
+      "UNMAPPED": {
+        "count": 2,
+        "reads": 2,
+        "writes": 0,
+        "faults": 2,
+        "cycles": 2,
+        "wait_states": 0,
+        "bytes": 0,
+        "share_pct": 1.0,
+        "avg_latency": 1.0
+      }
+    },
+    "size_distribution": {
+      "1B (Byte)": 36,
+      "2B (Halfword)": 20,
+      "4B (Word)": 144
+    }
+  },
+  "ideal": {
+    "label": "Ideal Zero-Wait-State Bus (1 cyc uniform)",
+    "use_wait_states": false,
+    "total_transactions": 200,
+    "successful_transactions": 188,
+    "fault_transactions": 12,
+    "fault_rate_pct": 6.0,
+    "reads": 126,
+    "writes": 74,
+    "read_pct": 63.0,
+    "write_pct": 37.0,
+    "elapsed_cycles": 200,
+    "transaction_cycles": 200,
+    "wait_state_cycles": 0,
+    "wait_overhead_pct": 0.0,
+    "bus_utilization_pct": 100.0,
+    "avg_cycles_per_tx": 1.0,
+    "bytes_transferred": 604,
+    "throughput_bytes_per_cycle": 3.02,
+    "effective_tx_per_100_cycles": 94.0,
+    "irq_observed_tx": 186,
+    "rom_utilization_pct": 1.07,
+    "ram_utilization_pct": 3.61,
+    "by_target": {
+      "UART": {
+        "count": 27,
+        "reads": 14,
+        "writes": 13,
+        "faults": 2,
+        "cycles": 27,
+        "wait_states": 0,
+        "bytes": 28,
+        "share_pct": 13.5,
+        "avg_latency": 1.0
+      },
+      "GPIO": {
+        "count": 29,
+        "reads": 14,
+        "writes": 15,
+        "faults": 4,
+        "cycles": 29,
+        "wait_states": 0,
+        "bytes": 100,
+        "share_pct": 14.5,
+        "avg_latency": 1.0
+      },
+      "TIMER": {
+        "count": 10,
+        "reads": 8,
+        "writes": 2,
+        "faults": 0,
+        "cycles": 10,
+        "wait_states": 0,
+        "bytes": 40,
+        "share_pct": 5.0,
+        "avg_latency": 1.0
+      },
+      "ROM": {
+        "count": 38,
+        "reads": 36,
+        "writes": 2,
+        "faults": 2,
+        "cycles": 38,
+        "wait_states": 0,
+        "bytes": 108,
+        "share_pct": 19.0,
+        "avg_latency": 1.0
+      },
+      "RAM": {
+        "count": 86,
+        "reads": 44,
+        "writes": 42,
+        "faults": 2,
+        "cycles": 86,
+        "wait_states": 0,
+        "bytes": 296,
+        "share_pct": 43.0,
+        "avg_latency": 1.0
+      },
+      "INTC": {
+        "count": 8,
+        "reads": 8,
+        "writes": 0,
+        "faults": 0,
+        "cycles": 8,
+        "wait_states": 0,
+        "bytes": 32,
+        "share_pct": 4.0,
+        "avg_latency": 1.0
+      },
+      "UNMAPPED": {
+        "count": 2,
+        "reads": 2,
+        "writes": 0,
+        "faults": 2,
+        "cycles": 2,
+        "wait_states": 0,
+        "bytes": 0,
+        "share_pct": 1.0,
+        "avg_latency": 1.0
+      }
+    },
+    "size_distribution": {
+      "1B (Byte)": 36,
+      "2B (Halfword)": 20,
+      "4B (Word)": 144
+    }
+  },
+  "comparison": {
+    "cycle_penalty": 234,
+    "slowdown_factor": 2.17,
+    "ideal_throughput_speedup": 2.17,
+    "realistic_bandwidth_mbs_at_10mhz": 13.92,
+    "ideal_bandwidth_mbs_at_10mhz": 30.2
+  }
+}

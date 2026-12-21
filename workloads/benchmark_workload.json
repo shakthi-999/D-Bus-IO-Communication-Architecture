@@ -1,0 +1,1280 @@
+{
+  "name": "Mixed 200-Transaction System Bus Benchmark",
+  "description": "Balanced synthetic workload spanning Boot ROM (18%), System RAM (42%), GPIO (12%), UART (12%), Timer/INTC (8%), and fault probes (6%) with multi-width accesses.",
+  "steps": [
+    {
+      "op": "WRITE",
+      "addr": "0x402C",
+      "size": 4,
+      "value": "0x0F",
+      "note": "Enable UART loopback"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4000",
+      "size": 4,
+      "value": "0x0F",
+      "note": "Configure GPIO DIR"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4044",
+      "size": 4,
+      "value": "12",
+      "note": "Configure Timer load"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4040",
+      "size": 4,
+      "value": "0x07",
+      "note": "Start Timer"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0100",
+      "size": 1,
+      "note": "ROM fetch #1"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0004",
+      "size": 4,
+      "note": "ROM fetch #2"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0008",
+      "size": 4,
+      "note": "ROM fetch #3"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0103",
+      "size": 1,
+      "note": "ROM fetch #4"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0010",
+      "size": 4,
+      "note": "ROM fetch #5"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0014",
+      "size": 4,
+      "note": "ROM fetch #6"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0106",
+      "size": 1,
+      "note": "ROM fetch #7"
+    },
+    {
+      "op": "READ",
+      "addr": "0x001C",
+      "size": 4,
+      "note": "ROM fetch #8"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0000",
+      "size": 4,
+      "note": "ROM fetch #9"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0109",
+      "size": 1,
+      "note": "ROM fetch #10"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0008",
+      "size": 4,
+      "note": "ROM fetch #11"
+    },
+    {
+      "op": "READ",
+      "addr": "0x000C",
+      "size": 4,
+      "note": "ROM fetch #12"
+    },
+    {
+      "op": "READ",
+      "addr": "0x010C",
+      "size": 1,
+      "note": "ROM fetch #13"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0014",
+      "size": 4,
+      "note": "ROM fetch #14"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0018",
+      "size": 4,
+      "note": "ROM fetch #15"
+    },
+    {
+      "op": "READ",
+      "addr": "0x010F",
+      "size": 1,
+      "note": "ROM fetch #16"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0000",
+      "size": 4,
+      "note": "ROM fetch #17"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0004",
+      "size": 4,
+      "note": "ROM fetch #18"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0102",
+      "size": 1,
+      "note": "ROM fetch #19"
+    },
+    {
+      "op": "READ",
+      "addr": "0x000C",
+      "size": 4,
+      "note": "ROM fetch #20"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0010",
+      "size": 4,
+      "note": "ROM fetch #21"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0105",
+      "size": 1,
+      "note": "ROM fetch #22"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0018",
+      "size": 4,
+      "note": "ROM fetch #23"
+    },
+    {
+      "op": "READ",
+      "addr": "0x001C",
+      "size": 4,
+      "note": "ROM fetch #24"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0108",
+      "size": 1,
+      "note": "ROM fetch #25"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0004",
+      "size": 4,
+      "note": "ROM fetch #26"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0008",
+      "size": 4,
+      "note": "ROM fetch #27"
+    },
+    {
+      "op": "READ",
+      "addr": "0x010B",
+      "size": 1,
+      "note": "ROM fetch #28"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0010",
+      "size": 4,
+      "note": "ROM fetch #29"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0014",
+      "size": 4,
+      "note": "ROM fetch #30"
+    },
+    {
+      "op": "READ",
+      "addr": "0x010E",
+      "size": 1,
+      "note": "ROM fetch #31"
+    },
+    {
+      "op": "READ",
+      "addr": "0x001C",
+      "size": 4,
+      "note": "ROM fetch #32"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0000",
+      "size": 4,
+      "note": "ROM fetch #33"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0101",
+      "size": 1,
+      "note": "ROM fetch #34"
+    },
+    {
+      "op": "READ",
+      "addr": "0x0008",
+      "size": 4,
+      "note": "ROM fetch #35"
+    },
+    {
+      "op": "READ",
+      "addr": "0x000C",
+      "size": 4,
+      "note": "ROM fetch #36"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1000",
+      "size": 4,
+      "value": "0xA5000000",
+      "note": "RAM store #1"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1000",
+      "size": 4,
+      "note": "RAM load #1"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1004",
+      "size": 4,
+      "value": "0xA5000137",
+      "note": "RAM store #2"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1004",
+      "size": 4,
+      "note": "RAM load #2"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1008",
+      "size": 4,
+      "value": "0xA500026E",
+      "note": "RAM store #3"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1008",
+      "size": 4,
+      "note": "RAM load #3"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x100C",
+      "size": 2,
+      "value": "0xA50003A5",
+      "note": "RAM store #4"
+    },
+    {
+      "op": "READ",
+      "addr": "0x100C",
+      "size": 2,
+      "note": "RAM load #4"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1010",
+      "size": 4,
+      "value": "0xA50004DC",
+      "note": "RAM store #5"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1010",
+      "size": 4,
+      "note": "RAM load #5"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1014",
+      "size": 4,
+      "value": "0xA5000613",
+      "note": "RAM store #6"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1014",
+      "size": 4,
+      "note": "RAM load #6"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1018",
+      "size": 4,
+      "value": "0xA500074A",
+      "note": "RAM store #7"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1018",
+      "size": 4,
+      "note": "RAM load #7"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x101C",
+      "size": 2,
+      "value": "0xA5000881",
+      "note": "RAM store #8"
+    },
+    {
+      "op": "READ",
+      "addr": "0x101C",
+      "size": 2,
+      "note": "RAM load #8"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1020",
+      "size": 4,
+      "value": "0xA50009B8",
+      "note": "RAM store #9"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1020",
+      "size": 4,
+      "note": "RAM load #9"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1024",
+      "size": 4,
+      "value": "0xA5000AEF",
+      "note": "RAM store #10"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1024",
+      "size": 4,
+      "note": "RAM load #10"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1028",
+      "size": 4,
+      "value": "0xA5000C26",
+      "note": "RAM store #11"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1028",
+      "size": 4,
+      "note": "RAM load #11"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x102C",
+      "size": 2,
+      "value": "0xA5000D5D",
+      "note": "RAM store #12"
+    },
+    {
+      "op": "READ",
+      "addr": "0x102C",
+      "size": 2,
+      "note": "RAM load #12"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1030",
+      "size": 4,
+      "value": "0xA5000E94",
+      "note": "RAM store #13"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1030",
+      "size": 4,
+      "note": "RAM load #13"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1034",
+      "size": 4,
+      "value": "0xA5000FCB",
+      "note": "RAM store #14"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1034",
+      "size": 4,
+      "note": "RAM load #14"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1038",
+      "size": 4,
+      "value": "0xA5001102",
+      "note": "RAM store #15"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1038",
+      "size": 4,
+      "note": "RAM load #15"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x103C",
+      "size": 2,
+      "value": "0xA5001239",
+      "note": "RAM store #16"
+    },
+    {
+      "op": "READ",
+      "addr": "0x103C",
+      "size": 2,
+      "note": "RAM load #16"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1040",
+      "size": 4,
+      "value": "0xA5001370",
+      "note": "RAM store #17"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1040",
+      "size": 4,
+      "note": "RAM load #17"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1044",
+      "size": 4,
+      "value": "0xA50014A7",
+      "note": "RAM store #18"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1044",
+      "size": 4,
+      "note": "RAM load #18"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1048",
+      "size": 4,
+      "value": "0xA50015DE",
+      "note": "RAM store #19"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1048",
+      "size": 4,
+      "note": "RAM load #19"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x104C",
+      "size": 2,
+      "value": "0xA5001715",
+      "note": "RAM store #20"
+    },
+    {
+      "op": "READ",
+      "addr": "0x104C",
+      "size": 2,
+      "note": "RAM load #20"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1050",
+      "size": 4,
+      "value": "0xA500184C",
+      "note": "RAM store #21"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1050",
+      "size": 4,
+      "note": "RAM load #21"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1054",
+      "size": 4,
+      "value": "0xA5001983",
+      "note": "RAM store #22"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1054",
+      "size": 4,
+      "note": "RAM load #22"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1058",
+      "size": 4,
+      "value": "0xA5001ABA",
+      "note": "RAM store #23"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1058",
+      "size": 4,
+      "note": "RAM load #23"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x105C",
+      "size": 2,
+      "value": "0xA5001BF1",
+      "note": "RAM store #24"
+    },
+    {
+      "op": "READ",
+      "addr": "0x105C",
+      "size": 2,
+      "note": "RAM load #24"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1060",
+      "size": 4,
+      "value": "0xA5001D28",
+      "note": "RAM store #25"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1060",
+      "size": 4,
+      "note": "RAM load #25"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1064",
+      "size": 4,
+      "value": "0xA5001E5F",
+      "note": "RAM store #26"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1064",
+      "size": 4,
+      "note": "RAM load #26"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1068",
+      "size": 4,
+      "value": "0xA5001F96",
+      "note": "RAM store #27"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1068",
+      "size": 4,
+      "note": "RAM load #27"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x106C",
+      "size": 2,
+      "value": "0xA50020CD",
+      "note": "RAM store #28"
+    },
+    {
+      "op": "READ",
+      "addr": "0x106C",
+      "size": 2,
+      "note": "RAM load #28"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1070",
+      "size": 4,
+      "value": "0xA5002204",
+      "note": "RAM store #29"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1070",
+      "size": 4,
+      "note": "RAM load #29"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1074",
+      "size": 4,
+      "value": "0xA500233B",
+      "note": "RAM store #30"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1074",
+      "size": 4,
+      "note": "RAM load #30"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1078",
+      "size": 4,
+      "value": "0xA5002472",
+      "note": "RAM store #31"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1078",
+      "size": 4,
+      "note": "RAM load #31"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x107C",
+      "size": 2,
+      "value": "0xA50025A9",
+      "note": "RAM store #32"
+    },
+    {
+      "op": "READ",
+      "addr": "0x107C",
+      "size": 2,
+      "note": "RAM load #32"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1080",
+      "size": 4,
+      "value": "0xA50026E0",
+      "note": "RAM store #33"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1080",
+      "size": 4,
+      "note": "RAM load #33"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1084",
+      "size": 4,
+      "value": "0xA5002817",
+      "note": "RAM store #34"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1084",
+      "size": 4,
+      "note": "RAM load #34"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1088",
+      "size": 4,
+      "value": "0xA500294E",
+      "note": "RAM store #35"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1088",
+      "size": 4,
+      "note": "RAM load #35"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x108C",
+      "size": 2,
+      "value": "0xA5002A85",
+      "note": "RAM store #36"
+    },
+    {
+      "op": "READ",
+      "addr": "0x108C",
+      "size": 2,
+      "note": "RAM load #36"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1090",
+      "size": 4,
+      "value": "0xA5002BBC",
+      "note": "RAM store #37"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1090",
+      "size": 4,
+      "note": "RAM load #37"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1094",
+      "size": 4,
+      "value": "0xA5002CF3",
+      "note": "RAM store #38"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1094",
+      "size": 4,
+      "note": "RAM load #38"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x1098",
+      "size": 4,
+      "value": "0xA5002E2A",
+      "note": "RAM store #39"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1098",
+      "size": 4,
+      "note": "RAM load #39"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x109C",
+      "size": 2,
+      "value": "0xA5002F61",
+      "note": "RAM store #40"
+    },
+    {
+      "op": "READ",
+      "addr": "0x109C",
+      "size": 2,
+      "note": "RAM load #40"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x10A0",
+      "size": 4,
+      "value": "0xA5003098",
+      "note": "RAM store #41"
+    },
+    {
+      "op": "READ",
+      "addr": "0x10A0",
+      "size": 4,
+      "note": "RAM load #41"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x10A4",
+      "size": 4,
+      "value": "0xA50031CF",
+      "note": "RAM store #42"
+    },
+    {
+      "op": "READ",
+      "addr": "0x10A4",
+      "size": 4,
+      "note": "RAM load #42"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x0",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x1",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x2",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x3",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x4",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x5",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x6",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x7",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x8",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0x9",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0xA",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4004",
+      "size": 4,
+      "value": "0xB",
+      "note": "GPIO LED pattern"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4008",
+      "size": 4,
+      "note": "GPIO pin sample"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x41",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x42",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x43",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x44",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x45",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x46",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x47",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x48",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x49",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x4A",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x4B",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4020",
+      "size": 1,
+      "value": "0x4C",
+      "note": "UART TX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4024",
+      "size": 1,
+      "note": "UART RX byte"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4048",
+      "size": 4,
+      "note": "Poll TIMER_COUNT"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4060",
+      "size": 4,
+      "note": "Poll INTC_PENDING"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4048",
+      "size": 4,
+      "note": "Poll TIMER_COUNT"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4060",
+      "size": 4,
+      "note": "Poll INTC_PENDING"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4048",
+      "size": 4,
+      "note": "Poll TIMER_COUNT"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4060",
+      "size": 4,
+      "note": "Poll INTC_PENDING"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4048",
+      "size": 4,
+      "note": "Poll TIMER_COUNT"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4060",
+      "size": 4,
+      "note": "Poll INTC_PENDING"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4048",
+      "size": 4,
+      "note": "Poll TIMER_COUNT"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4060",
+      "size": 4,
+      "note": "Poll INTC_PENDING"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4048",
+      "size": 4,
+      "note": "Poll TIMER_COUNT"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4060",
+      "size": 4,
+      "note": "Poll INTC_PENDING"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4048",
+      "size": 4,
+      "note": "Poll TIMER_COUNT"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4060",
+      "size": 4,
+      "note": "Poll INTC_PENDING"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4048",
+      "size": 4,
+      "note": "Poll TIMER_COUNT"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4060",
+      "size": 4,
+      "note": "Poll INTC_PENDING"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x0004",
+      "size": 4,
+      "value": "0x1",
+      "note": "ROM write fault"
+    },
+    {
+      "op": "READ",
+      "addr": "0x2500",
+      "size": 4,
+      "note": "Unmapped read fault"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1002",
+      "size": 4,
+      "note": "Unaligned RAM read"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4008",
+      "size": 4,
+      "value": "0xF",
+      "note": "RO GPIO_IN write"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4020",
+      "size": 4,
+      "note": "WO UART_TX read"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4018",
+      "size": 4,
+      "note": "Reserved GPIO offset"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x0004",
+      "size": 4,
+      "value": "0x1",
+      "note": "ROM write fault"
+    },
+    {
+      "op": "READ",
+      "addr": "0x2500",
+      "size": 4,
+      "note": "Unmapped read fault"
+    },
+    {
+      "op": "READ",
+      "addr": "0x1002",
+      "size": 4,
+      "note": "Unaligned RAM read"
+    },
+    {
+      "op": "WRITE",
+      "addr": "0x4008",
+      "size": 4,
+      "value": "0xF",
+      "note": "RO GPIO_IN write"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4020",
+      "size": 4,
+      "note": "WO UART_TX read"
+    },
+    {
+      "op": "READ",
+      "addr": "0x4018",
+      "size": 4,
+      "note": "Reserved GPIO offset"
+    }
+  ]
+}

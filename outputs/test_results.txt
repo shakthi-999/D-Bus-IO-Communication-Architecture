@@ -1,0 +1,28 @@
+test_mmio_subdecoding (__main__.TestAddressDecoder.test_mmio_subdecoding) ... ok
+test_ram_boundaries (__main__.TestAddressDecoder.test_ram_boundaries) ... ok
+test_rom_boundaries (__main__.TestAddressDecoder.test_rom_boundaries) ... ok
+test_unmapped_and_out_of_range (__main__.TestAddressDecoder.test_unmapped_and_out_of_range) ... ok
+test_gpio_external_input_and_rising_edge_irq (__main__.TestGPIOPeripheral.test_gpio_external_input_and_rising_edge_irq) ... ok
+test_gpio_output_and_toggle (__main__.TestGPIOPeripheral.test_gpio_output_and_toggle) ... ok
+test_gpio_ro_wo_and_reserved_faults (__main__.TestGPIOPeripheral.test_gpio_ro_wo_and_reserved_faults) ... ok
+test_invalid_access_size (__main__.TestMemoryBlocks.test_invalid_access_size) ... ok
+test_ram_partial_byte_overwrite (__main__.TestMemoryBlocks.test_ram_partial_byte_overwrite) ... ok
+test_ram_unaligned_and_boundary_fault (__main__.TestMemoryBlocks.test_ram_unaligned_and_boundary_fault) ... ok
+test_ram_word_halfword_byte_little_endian (__main__.TestMemoryBlocks.test_ram_word_halfword_byte_little_endian) ... ok
+test_rom_default_words (__main__.TestMemoryBlocks.test_rom_default_words) ... ok
+test_rom_write_rejected (__main__.TestMemoryBlocks.test_rom_write_rejected) ... ok
+test_intc_priority_order (__main__.TestTimerAndINTC.test_intc_priority_order) ... ok
+test_timer_auto_reload_and_irq (__main__.TestTimerAndINTC.test_timer_auto_reload_and_irq) ... ok
+test_timer_prescaler_divides_ticks (__main__.TestTimerAndINTC.test_timer_prescaler_divides_ticks) ... ok
+test_benchmark_comparison_metrics (__main__.TestTimingWorkloadsAndExports.test_benchmark_comparison_metrics) ... ok
+test_fault_workload_all_checks_pass (__main__.TestTimingWorkloadsAndExports.test_fault_workload_all_checks_pass) ... ok
+test_sample_workload_all_checks_pass (__main__.TestTimingWorkloadsAndExports.test_sample_workload_all_checks_pass) ... ok
+test_wait_state_timing_model (__main__.TestTimingWorkloadsAndExports.test_wait_state_timing_model) ... ok
+test_uart_loopback_fifo_and_irq (__main__.TestUARTPeripheral.test_uart_loopback_fifo_and_irq) ... ok
+test_uart_rx_overrun_and_w1c_clear (__main__.TestUARTPeripheral.test_uart_rx_overrun_and_w1c_clear) ... ok
+test_uart_tx_write_only_and_rx_read_only (__main__.TestUARTPeripheral.test_uart_tx_write_only_and_rx_read_only) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.016s
+
+OK

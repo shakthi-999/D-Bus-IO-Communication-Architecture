@@ -1,0 +1,17 @@
+{
+  "name": "Fault Injection & Protection Workload",
+  "description": "Verifies strict bus protection: ROM write rejection, unmapped region abort, unaligned access fault, RO register write, WO register read, and reserved MMIO offset fault.",
+  "steps": [
+    {"op": "WRITE", "addr": "0x0000", "size": 4, "value": "0x11112222", "note": "Illegal write to Boot ROM", "expect_status": "BUS_ERR_READ_ONLY"},
+    {"op": "READ", "addr": "0x2500", "size": 4, "note": "Read unmapped gap (0x2000-0x3FFF)", "expect_status": "BUS_ERR_UNMAPPED"},
+    {"op": "WRITE", "addr": "0x9000", "size": 4, "value": "0xAA", "note": "Write high unmapped address", "expect_status": "BUS_ERR_UNMAPPED"},
+    {"op": "READ", "addr": "0x1002", "size": 4, "note": "Unaligned 32-bit RAM read", "expect_status": "BUS_ERR_UNALIGNED"},
+    {"op": "WRITE", "addr": "0x4008", "size": 4, "value": "0xFF", "note": "Illegal write to RO GPIO_IN", "expect_status": "BUS_ERR_READ_ONLY"},
+    {"op": "READ", "addr": "0x4014", "size": 4, "note": "Illegal read of WO GPIO_TOGGLE", "expect_status": "BUS_ERR_WRITE_ONLY"},
+    {"op": "READ", "addr": "0x4020", "size": 4, "note": "Illegal read of WO UART_TX_DATA", "expect_status": "BUS_ERR_WRITE_ONLY"},
+    {"op": "READ", "addr": "0x4018", "size": 4, "note": "Access reserved GPIO offset +0x18", "expect_status": "BUS_ERR_RESERVED_REG"},
+    {"op": "READ", "addr": "0x4090", "size": 4, "note": "Access reserved MMIO expansion 0x4090", "expect_status": "BUS_ERR_UNMAPPED"},
+    {"op": "READ", "addr": "0x4070", "size": 4, "note": "Verify SYS_ERR_COUNT equals 9", "expect_status": "OK", "expect_data": "9"},
+    {"op": "READ", "addr": "0x4074", "size": 4, "note": "Verify SYS_LAST_ERR_ADDR = 0x4090", "expect_status": "OK", "expect_data": "0x4090"}
+  ]
+}

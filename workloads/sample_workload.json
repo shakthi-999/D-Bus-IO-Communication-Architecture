@@ -1,0 +1,46 @@
+{
+  "name": "Sample End-to-End Bus & MMIO Workload",
+  "description": "Exercises ROM boot checks, RAM multi-width little-endian R/W, GPIO LED toggle & rising-edge IRQ, UART loopback & TX/RX FIFOs, Timer auto-reload IRQ, and INTC priority aggregation.",
+  "steps": [
+    {"op": "READ", "addr": "0x0000", "size": 4, "note": "Read ROM reset vector", "expect_status": "OK", "expect_data": "0x00000010"},
+    {"op": "READ", "addr": "0x0004", "size": 4, "note": "Read ROM magic signature", "expect_status": "OK", "expect_data": "0xDEADBEEF"},
+    {"op": "READ", "addr": "0x0104", "size": 1, "note": "Read ROM LUT byte entry #4", "expect_status": "OK", "expect_data": "0x62"},
+
+    {"op": "WRITE", "addr": "0x1000", "size": 4, "value": "0x12345678", "note": "Write 32-bit word to RAM[0x000]", "expect_status": "OK"},
+    {"op": "READ", "addr": "0x1000", "size": 4, "note": "Verify RAM word readback", "expect_status": "OK", "expect_data": "0x12345678"},
+    {"op": "READ", "addr": "0x1000", "size": 1, "note": "Verify little-endian LSB at +0x0", "expect_status": "OK", "expect_data": "0x78"},
+    {"op": "READ", "addr": "0x1003", "size": 1, "note": "Verify little-endian MSB at +0x3", "expect_status": "OK", "expect_data": "0x12"},
+    {"op": "READ", "addr": "0x1002", "size": 2, "note": "Verify upper halfword at +0x2", "expect_status": "OK", "expect_data": "0x1234"},
+
+    {"op": "WRITE", "addr": "0x4000", "size": 4, "value": "0x0F", "note": "GPIO_DIR: pins[3:0]=OUT, pins[7:4]=IN", "expect_status": "OK"},
+    {"op": "WRITE", "addr": "0x4004", "size": 4, "value": "0x0A", "note": "GPIO_OUT: drive LEDs 0b1010", "expect_status": "OK"},
+    {"op": "WRITE", "addr": "0x4014", "size": 4, "value": "0x0F", "note": "GPIO_TOGGLE: invert pins[3:0] -> 0x05", "expect_status": "OK"},
+    {"op": "READ", "addr": "0x4004", "size": 4, "note": "Read back GPIO_OUT after toggle", "expect_status": "OK", "expect_data": "0x05"},
+    {"op": "WRITE", "addr": "0x400C", "size": 4, "value": "0x10", "note": "GPIO_INT_EN: enable rising-edge IRQ on pin4", "expect_status": "OK"},
+    {"op": "GPIO_EXT", "value": "0x50", "note": "External button press drives pins 4 & 6 high"},
+    {"op": "READ", "addr": "0x4008", "size": 4, "note": "Read GPIO_IN (ext 0x50 | out 0x05 = 0x55)", "expect_status": "OK", "expect_data": "0x55", "expect_irq": true},
+    {"op": "READ", "addr": "0x4068", "size": 4, "note": "Read INTC_CAUSE (expect GPIO=1)", "expect_status": "OK", "expect_data": "0x01"},
+    {"op": "WRITE", "addr": "0x4010", "size": 4, "value": "0x10", "note": "W1C clear GPIO_INT_STAT bit4", "expect_status": "OK", "expect_irq": false},
+
+    {"op": "WRITE", "addr": "0x402C", "size": 4, "value": "0x0F", "note": "UART_CTRL: TX_EN|RX_EN|LOOPBACK|RX_INT_EN", "expect_status": "OK"},
+    {"op": "UART_WRITE_TEXT", "addr": "0x4020", "text": "HELLO!", "note": "Send UART greeting in loopback"},
+    {"op": "READ", "addr": "0x4028", "size": 4, "note": "Check UART_STATUS RX_AVAIL bit", "expect_status": "OK", "expect_mask": "0x04", "expect_masked_value": "0x04"},
+    {"op": "READ", "addr": "0x4024", "size": 1, "note": "Pop 'H' from UART RX FIFO", "expect_status": "OK", "expect_data": "0x48"},
+    {"op": "READ", "addr": "0x4024", "size": 1, "note": "Pop 'E' from UART RX FIFO", "expect_status": "OK", "expect_data": "0x45"},
+    {"op": "READ", "addr": "0x4024", "size": 1, "note": "Pop 'L' from UART RX FIFO", "expect_status": "OK", "expect_data": "0x4C"},
+    {"op": "READ", "addr": "0x4024", "size": 1, "note": "Pop 'L' from UART RX FIFO", "expect_status": "OK", "expect_data": "0x4C"},
+    {"op": "READ", "addr": "0x4024", "size": 1, "note": "Pop 'O' from UART RX FIFO", "expect_status": "OK", "expect_data": "0x4F"},
+    {"op": "READ", "addr": "0x4024", "size": 1, "note": "Pop '!' from UART RX FIFO", "expect_status": "OK", "expect_data": "0x21", "expect_irq": false},
+
+    {"op": "WRITE", "addr": "0x4044", "size": 4, "value": "20", "note": "TIMER_LOAD = 20 ticks", "expect_status": "OK"},
+    {"op": "WRITE", "addr": "0x4050", "size": 4, "value": "1", "note": "TIMER_PRESCALER = 1", "expect_status": "OK"},
+    {"op": "WRITE", "addr": "0x4040", "size": 4, "value": "0x07", "note": "TIMER_CTRL: ENABLE|AUTO_RELOAD|INT_EN", "expect_status": "OK"},
+    {"op": "TICK", "cycles": 18, "note": "Advance clock until timeout occurs"},
+    {"op": "READ", "addr": "0x404C", "size": 4, "note": "Verify TIMER_STATUS TIMEOUT=1", "expect_status": "OK", "expect_data": "0x01", "expect_irq": true},
+    {"op": "READ", "addr": "0x4068", "size": 4, "note": "Verify INTC_CAUSE = TIMER(3)", "expect_status": "OK", "expect_data": "0x03"},
+    {"op": "WRITE", "addr": "0x404C", "size": 4, "value": "0x01", "note": "W1C clear TIMER_STATUS", "expect_status": "OK", "expect_irq": false},
+
+    {"op": "READ", "addr": "0x406C", "size": 4, "note": "Read SYS_CYCLE_LO telemetry counter", "expect_status": "OK"},
+    {"op": "READ", "addr": "0x4070", "size": 4, "note": "Read SYS_ERR_COUNT (expect 0 faults)", "expect_status": "OK", "expect_data": "0x00"}
+  ]
+}
